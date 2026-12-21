@@ -1,0 +1,42 @@
+{
+  "id": "./index.html",
+  "name": "MB-Smart 2.1 PP/PET 극세사 멜트블로운 시뮬레이터",
+  "short_name": "MB-Smart 2.1",
+  "description": "Reifenhäuser Enka Tecnica MB-Smart 2.1 (도면 4006654186_K) PP/PET 극세사 멜트블로운 3D 유동해석 & 품질 시뮬레이터 (오프라인 PWA 지원)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "ko",
+  "categories": [
+    "productivity",
+    "utilities",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
