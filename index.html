@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Reifenhäuser Enka Tecnica MB-Smart 2.1 PP/PET 극세사 멜트블로운 3D 유동해석 & 품질 시뮬레이터 (PWA)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MB-Smart 2.1" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <title>MB-Smart 2.1 PP/PET 극세사 멜트블로운 유동해석 & 품질 시뮬레이터 v2.10.0</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    #threeContainer {
+      touch-action: none;
+    }
+    @media (display-mode: standalone) {
+      header {
+        padding-top: env(safe-area-inset-top);
+      }
+    }
+    h1, h2, h3, p, span, label, button, th, td, li, div {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .tab-btn {
+      white-space: nowrap;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .preset-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    /* Hide native number spinners so custom up/down arrow buttons look crisp */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 16px;
+      font-size: 9px;
+      line-height: 1;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+    .step-btn:hover {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .step-btn:active {
+      background: #bae6fd;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-xl transition-opacity"></div>
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded bg-sky-500/20 px-2 py-0.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30">Enka Tecnica MB-Smart 1,8-32 (2.1)</span>
+          <button id="btnVersionBadge" type="button" title="버전 이력 및 매뉴얼 보기" class="rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/40 hover:bg-emerald-500/30 transition">v2.10.0 · 2026-12-21</button>
+          <span id="pwaStatusBadge" class="rounded bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-200 ring-1 ring-sky-400/30">PWA · 온라인</span>
+          <button id="btnInstallPwa" type="button" title="PC·모바일 앱으로 설치하기" class="rounded bg-sky-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm hover:bg-sky-400 transition">앱 설치 (PWA)</button>
+          <span class="rounded bg-slate-700 px-2 py-0.5 text-xs font-medium text-slate-200">도면 4006654186_K · 주문 236996 · 2,470 Holes</span>
+          <span class="rounded bg-slate-700 px-2 py-0.5 text-xs font-medium text-slate-200">기어펌프 GEV50K-1-101Z (55 cm³/rev)</span>
+        </div>
+        <h1 class="mt-1.5 text-lg font-bold tracking-tight sm:text-xl">PP/PET 극세사 멜트블로운 유동해석 &amp; 품질 시뮬레이터</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="presetN95" class="preset-btn rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition">N95 극세사</button>
+        <button id="presetStd" class="preset-btn active rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition">표준 PP</button>
+        <button id="presetHigh" class="preset-btn rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 transition">고생산성 (Setback 1.5)</button>
+        <button id="presetPet" class="preset-btn rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-slate-700 transition">도면 기준 PET 비교</button>
+        <button id="presetHfc01" class="preset-btn rounded-lg border border-emerald-500/60 bg-emerald-950/70 px-2.5 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-900/70 transition">HI700 HF-C01 (SEM 5.37μm)</button>
+        <button id="presetC01Jsd" class="preset-btn rounded-lg border border-emerald-500/60 bg-emerald-950/70 px-2.5 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-900/70 transition">HI700 C01+JSD (SEM 7.54μm)</button>
+        <button id="presetPpH7914" class="preset-btn rounded-lg border border-sky-500/60 bg-sky-950/70 px-2.5 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-900/70 transition">생극1 PP H7914 (SEM 4.80μm)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+    <!-- Top KPI Summary Strip -->
+    <section class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      <!-- KPI 1: Fiber Diameter -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold tracking-wide text-slate-500">평균 섬유 직경 (섬도)</span>
+          <span id="badgeGrade" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">N95 / KF94급</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiDf" class="text-2xl font-bold text-slate-900">1.67</span>
+          <span class="text-sm font-medium text-slate-500">μm</span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+          <span>섬도: <strong id="kpiDtex" class="text-slate-700">0.020 dtex</strong></span>
+          <span>(<span id="kpiDenier">0.018</span> De)</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Distribution -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold tracking-wide text-slate-500">직경 분포도 (균일도)</span>
+          <span id="badgeCv" class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700">양호</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-sm font-medium text-slate-500">CV</span>
+          <span id="kpiCv" class="text-2xl font-bold text-slate-900">27.3</span>
+          <span class="text-sm font-medium text-slate-500">%</span>
+        </div>
+        <div class="mt-1.5 text-xs text-slate-500">
+          D10 <strong id="kpiD10" class="text-slate-700">1.15</strong> · D50 <strong id="kpiD50" class="text-slate-700">1.61</strong> · D90 <strong id="kpiD90" class="text-slate-700">2.27</strong> μm
+        </div>
+      </div>
+
+      <!-- KPI 3: Pore Size -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold tracking-wide text-slate-500">포어 사이즈 (기공)</span>
+          <span id="badgeSolidity" class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">충진율 11.5%</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiPore" class="text-2xl font-bold text-slate-900">9.1</span>
+          <span class="text-sm font-medium text-slate-500">μm (평균)</span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+          <span>최대(Bubble): <strong id="kpiBubble" class="text-slate-700">17.8 μm</strong></span>
+          <span>통기도: <strong id="kpiPerm" class="text-slate-700">142</strong> L/m²s</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Die Tip Pressure & Throughput -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold tracking-wide text-slate-500">다이 팁 압력 / 토출량</span>
+          <span id="badgePressure" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">정상 (0~16 bar)</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiDp" class="text-2xl font-bold text-slate-900">11.9</span>
+          <span class="text-sm font-medium text-slate-500">bar</span>
+          <span id="kpiDpPsi" class="text-xs font-mono-code text-slate-500">(173 psi)</span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+          <span>토출: <strong id="kpiMdot" class="text-slate-700">55.8 kg/h</strong></span>
+          <span><strong id="kpiQhole" class="text-slate-700">0.376</strong> g/h·min</span>
+        </div>
+        <div class="mt-1.5 grid grid-cols-2 gap-1 text-[10px] leading-tight">
+          <span class="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">정상(0~16)</span>
+          <span class="rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700">주의(16~20)</span>
+          <span class="rounded bg-orange-50 px-1.5 py-0.5 font-medium text-orange-700">경고(20~30)</span>
+          <span class="rounded bg-rose-100 px-1.5 py-0.5 font-semibold text-rose-800">위험(&gt;30 bar)</span>
+        </div>
+        <div class="mt-1 text-[10px] text-slate-400">출처: 도면 4006654186_K(최대 20 bar) · 매뉴얼 p.57(20 경고/30 종료)</div>
+      </div>
+
+      <!-- KPI 5: Hot Air Velocity -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="text-xs font-semibold tracking-wide text-slate-500">핫에어 속도 (열풍)</span>
+          <span id="badgeAirMach" class="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700">Mach 0.83</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpiAirVel" class="text-2xl font-bold text-slate-900">362</span>
+          <span class="text-sm font-medium text-slate-500">m/s</span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+          <span>유량: <strong id="kpiAirFlow" class="text-slate-700">1,920 m³/h</strong></span>
+          <span><strong id="kpiAirMass" class="text-slate-700">0.82</strong> kg/s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Grid -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- LEFT COLUMN: Interactive Process Parameter Controls -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-sm font-bold text-slate-900">공정 조건 제어 (실시간 반영)</h2>
+            <button id="btnReset" class="rounded border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50">초기화</button>
+          </div>
+
+          <!-- Resin & Custom Resin Manager -->
+          <div class="mb-3.5">
+            <div class="mb-1 flex items-center justify-between gap-2">
+              <label for="resinSelect" class="block text-xs font-semibold text-slate-700">원료 수지 및 유동성 (PP: MFI · PET: IV)</label>
+              <button id="btnToggleAddResin" type="button" class="rounded bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-100 transition">+ 수지 추가</button>
+            </div>
+            <div class="flex gap-1.5">
+              <select id="resinSelect" class="flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800 focus:border-sky-500 focus:outline-none">
+                <option value="pp800">PP 멜트블로운 — MFI 800 (고점도/고강도)</option>
+                <option value="pp1200" selected>PP 멜트블로운 — MFI 1200 (표준 필터용)</option>
+                <option value="pp1500">PP 멜트블로운 — MFI 1500 (고효율 극세사)</option>
+                <option value="pp1800">PP 멜트블로운 — MFI 1800 (초극세사)</option>
+                <option value="pet450">PET 멜트블로운 저점도 — IV 0.45 dL/g (극세사/무샷)</option>
+                <option value="pet500">PET 멜트블로운 표준 — IV 0.50 dL/g</option>
+                <option value="pet636">PET Invista RT20 — IV 0.636 dL/g (도면 원설계 기준)</option>
+                <option value="pet_hfc01">PET HF-C01 (클래비스 · IV 0.45±0.03 / COA 0.44 · SEM 5.37 μm)</option>
+                <option value="pet_c01_jsd">PET HF-C01 + JSD285 — 생극 1호기 혼합 (FITI SEM 7.54 μm 보정)</option>
+                <option value="pet_rec_sd48">PET 리싸이클 SD Low-IV 0.48 — 14차 TO (1.5~2.3 μm 보정)</option>
+                <option value="pp_h7914">PP LG H7914 / HP461Y — 생극 1호기 양산 (SEM 4.80 μm 보정)</option>
+              </select>
+              <button id="btnDelCustomResin" type="button" title="선택한 사용자 수지 삭제" class="hidden rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-600 hover:bg-rose-100">삭제</button>
+            </div>
+
+            <!-- Inline Add Custom Resin Panel -->
+            <div id="panelAddResin" class="mt-2 hidden rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-xs">
+              <div class="mb-2 flex items-center justify-between">
+                <span class="font-bold text-sky-900">사용자 수지 및 물성 추가</span>
+                <button id="btnCloseAddResin" type="button" class="text-slate-400 hover:text-slate-600">✕</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-medium text-slate-600">수지명 / 그레이드</label>
+                  <input id="newResinName" type="text" placeholder="예: PBT MB-150 또는 PP MFI 1400" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">영전단 점도 η₀ (Pa·s)</label>
+                  <input id="newResinEta0" type="number" step="0.5" value="18.0" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">기준 온도 T_ref (°C)</label>
+                  <input id="newResinTref" type="number" step="1" value="270" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">전단박화 지수 n</label>
+                  <input id="newResinN" type="number" step="0.01" value="0.68" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">활성화 에너지 Ea (kJ/mol)</label>
+                  <input id="newResinEa" type="number" step="1" value="48" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">용융 밀도 (kg/m³)</label>
+                  <input id="newResinRhoMelt" type="number" step="5" value="850" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600">고체 밀도 (kg/m³)</label>
+                  <input id="newResinRhoSolid" type="number" step="5" value="1050" class="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                </div>
+              </div>
+              <button id="btnSaveCustomResin" type="button" class="mt-2.5 w-full rounded-lg bg-sky-600 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition">수지 등록 및 바로 적용</button>
+            </div>
+          </div>
+
+          <!-- Air Lip Setback (from drawing) -->
+          <div class="mb-4">
+            <span class="mb-1.5 block text-xs font-semibold text-slate-700">에어립 셋백 조립 (도면 4006654186_K)</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnSetback12" class="rounded-lg border-2 border-sky-600 bg-sky-50 px-2.5 py-2 text-left transition">
+                <div class="text-xs font-bold text-sky-900">Setback 1.2 mm</div>
+                <div class="text-[11px] text-sky-700">Gap 1.2±0.02 · A+B</div>
+              </button>
+              <button id="btnSetback15" class="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:bg-slate-50 transition">
+                <div class="text-xs font-bold text-slate-800">Setback 1.5 mm</div>
+                <div class="text-[11px] text-slate-500">Gap 1.5±0.02 · B+B</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Process Controls with Up/Down Arrow Steppers + Direct Input + Slider -->
+          <div class="space-y-3.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numTmelt" class="font-medium text-slate-700">용융 수지 온도 (T_melt)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numTmelt" type="number" min="180" max="360" step="1" value="240" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">°C</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="tMelt" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="tMelt" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sTmelt" type="range" min="180" max="360" step="1" value="240" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>180°C</span><span>도면 상한 300°C</span><span>360°C</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numTair" class="font-medium text-slate-700">열풍 에어 온도 (T_air)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numTair" type="number" min="180" max="380" step="1" value="245" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">°C</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="tAir" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="tAir" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sTair" type="range" min="180" max="380" step="1" value="245" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>180°C</span><span>도면 상한 300°C</span><span>380°C</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numPair" class="font-medium text-slate-700">열풍 공급 압력 (P_air, abs)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numPair" type="number" min="1.05" max="4.0" step="0.01" value="1.80" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">bar</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="pAir" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="pAir" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sPair" type="range" min="1.05" max="4.0" step="0.01" value="1.80" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>1.05 bar</span><span id="valPairGauge" class="font-mono-code font-semibold text-sky-600">게이지: 11.41 psi · 78.7 kPa</span><span>4.00 bar</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numRpm" class="font-medium text-slate-700">기어펌프 회전수 (GEV50K)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numRpm" type="number" min="1" max="120" step="0.5" value="25" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">RPM</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="rpm" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="rpm" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sRpm" type="range" min="1" max="120" step="0.5" value="25" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>1 RPM</span><span>55 cm³/rev</span><span>120 RPM</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numEff" class="font-medium text-slate-700">기어펌프 체적 효율 (η_v)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numEff" type="number" min="1" max="100" step="1" value="92" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">%</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="eff" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="eff" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sEff" type="range" min="1" max="100" step="1" value="92" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>50% (마모/슬립)</span><span>100% (이론)</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numDcd" class="font-medium text-slate-700">포집 거리 (DCD)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numDcd" type="number" min="50" max="800" step="10" value="400" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">mm</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="dcd" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="dcd" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sDcd" type="range" min="50" max="800" step="10" value="400" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>50mm (초근접)</span><span>800mm (초벌키)</span></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <label for="numGsm" class="font-medium text-slate-700">목표 부직포 평량 (GSM)</label>
+                <div class="flex items-center gap-1">
+                  <input id="numGsm" type="number" min="5" max="1000" step="5" value="25" class="w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-sky-700 focus:border-sky-500 focus:outline-none" />
+                  <span class="w-8 text-[11px] font-medium text-slate-500">g/m²</span>
+                  <div class="flex flex-col overflow-hidden rounded">
+                    <button type="button" data-step-key="gsm" data-step-dir="1" class="step-btn rounded-t" title="증가">▲</button>
+                    <button type="button" data-step-key="gsm" data-step-dir="-1" class="step-btn rounded-b border-t-0" title="감소">▼</button>
+                  </div>
+                </div>
+              </div>
+              <input id="sGsm" type="range" min="5" max="1000" step="5" value="25" class="mt-1 w-full" />
+              <div class="flex justify-between text-[10px] text-slate-400"><span>5 GSM</span><span>라인속도: <strong id="valLineSpeed">19.0</strong> m/min</span><span>1000 GSM (HI700 등)</span></div>
+            </div>
+          </div>
+
+          <!-- User-Added Custom Process Conditions & Presets -->
+          <div class="mt-4 border-t border-slate-100 pt-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">사용자 추가 공정 조건</span>
+              <div class="flex gap-1">
+                <button id="btnToggleAddCond" type="button" class="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100 transition">+ 변수 추가</button>
+                <button id="btnToggleSavePreset" type="button" class="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 transition">+ 조건 저장</button>
+              </div>
+            </div>
+
+            <!-- Inline Add Custom Process Variable Form -->
+            <div id="panelAddCond" class="mb-2.5 hidden rounded-lg border border-indigo-200 bg-indigo-50/60 p-2.5 text-xs">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="font-bold text-indigo-900">새 공정 변수 추가 (▲▼ 제어)</span>
+                <button id="btnCloseAddCond" type="button" class="text-slate-400 hover:text-slate-600">✕</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="newCondName" type="text" placeholder="변수명 (예: 흡인 진공압)" class="col-span-2 rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+                <input id="newCondUnit" type="text" placeholder="단위 (예: Pa, kV)" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+                <input id="newCondVal" type="number" step="any" value="1500" placeholder="초기값" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                <input id="newCondStep" type="number" step="any" value="100" placeholder="증감 폭" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs font-mono-code" />
+                <select id="newCondEffect" class="rounded border border-slate-300 bg-white px-1.5 py-1 text-[11px]">
+                  <option value="none">모니터링 전용</option>
+                  <option value="solidity">웹 충진율(포어) 반영</option>
+                  <option value="attenuation">섬유 연신(섬도) 반영</option>
+                </select>
+              </div>
+              <button id="btnSaveCustomCond" type="button" class="mt-2 w-full rounded bg-indigo-600 py-1 text-xs font-semibold text-white hover:bg-indigo-700 transition">공정 변수 추가</button>
+            </div>
+
+            <!-- Inline Save Current Recipe/Preset Form -->
+            <div id="panelSavePreset" class="mb-2.5 hidden rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5 text-xs">
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="font-bold text-emerald-900">현재 공정 조건 레시피 저장</span>
+                <button id="btnCloseSavePreset" type="button" class="text-slate-400 hover:text-slate-600">✕</button>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="newPresetName" type="text" placeholder="예: PET IV0.45 무샷 1차" class="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs" />
+                <button id="btnConfirmSavePreset" type="button" class="rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">저장</button>
+              </div>
+            </div>
+
+            <!-- Dynamic List of User-Added Custom Variables -->
+            <div id="customCondList" class="space-y-2"></div>
+
+            <!-- Dynamic List of User-Saved Process Presets -->
+            <div id="customPresetList" class="mt-2 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Process Window Diagnostics Card -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500">공정 안정성 및 결함 위험 진단</h3>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-lg bg-slate-50 px-3 py-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-slate-700">다이 팁 내압 (도면 20 / 매뉴얼 p.57 30 bar)</span>
+                <span id="diagPressure" class="font-semibold text-emerald-700">정상 (11.9 bar)</span>
+              </div>
+              <div class="mt-1.5 grid grid-cols-2 gap-1 text-[10px]">
+                <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">정상 (0~16 bar)</span>
+                <span class="rounded bg-amber-50 px-1.5 py-0.5 text-amber-700">주의 (16~20 bar)</span>
+                <span class="rounded bg-orange-50 px-1.5 py-0.5 text-orange-700">경고 (20~30 bar)</span>
+                <span class="rounded bg-rose-100 px-1.5 py-0.5 font-semibold text-rose-800">위험 (30 bar 초과)</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+              <span class="font-medium text-slate-700">매뉴얼 운전 범위 (145~300°C / ≤2bar)</span>
+              <span id="diagManualLimit" class="font-semibold text-emerald-700">매뉴얼 권장 범위 내</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+              <span class="font-medium text-slate-700">Shot (미연신 수지 덩어리) 위험</span>
+              <span id="diagShot" class="font-semibold text-emerald-700">낮음</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+              <span class="font-medium text-slate-700">Fly (섬유 단사/비산) 위험</span>
+              <span id="diagFly" class="font-semibold text-emerald-700">낮음</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+              <span class="font-medium text-slate-700">Roping (섬유 다발화) 위험</span>
+              <span id="diagRoping" class="font-semibold text-emerald-700">낮음</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Visual Inspection + Charts + CFD + OpenFOAM Dicts -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- Tab Bar -->
+        <div class="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+          <button id="tab3d" class="tab-btn active flex-auto rounded-lg border border-transparent px-3 py-2 text-xs font-semibold transition">1. 3D 유동·방사 영상</button>
+          <button id="tabVisual" class="tab-btn flex-auto rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">2. 가상 SEM &amp; 분포</button>
+          <button id="tabCfd" class="tab-btn flex-auto rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">3. 2D 유동장 &amp; 균일도</button>
+          <button id="tabOpenfoam" class="tab-btn flex-auto rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">4. OpenFOAM 연동</button>
+          <button id="tabManual" class="tab-btn flex-auto rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">5. 매뉴얼 &amp; 버전관리</button>
+        </div>
+
+        <!-- TAB 0: 3D Interactive WebGL Animation (Three.js) -->
+        <div id="panel3d" class="space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">MB-Smart 2.1 실시간 3D 멜트블로운 유동·연신 애니메이션</h2>
+                <p class="text-xs text-slate-500">마우스 드래그로 360° 회전 · 스크롤로 확대/축소 · 슬라이더 변경 시 열풍 속도·섬유 휘핑·DCD·Setback이 3D로 즉시 반영됩니다.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="camOverview" class="rounded-lg border border-sky-600 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition">전체 뷰</button>
+                <button id="camTip" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">다이 팁 확대</button>
+                <button id="camWeb" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">포집 웹 뷰</button>
+                <button id="btn3dFiberScale" class="rounded-lg border border-emerald-600 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition" title="섬유 직경을 평균 섬도(μm) 비례 가시화 또는 1:1 실치수로 전환">섬도 비례표시</button>
+                <button id="btn3dXray" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">내부 유로 투시</button>
+                <button id="btn3dAutoRotate" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">자동회전 OFF</button>
+                <button id="btn3dPlayPause" class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800 transition">일시정지</button>
+              </div>
+            </div>
+            <div class="relative overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+              <div id="threeContainer" class="h-[420px] w-full cursor-grab active:cursor-grabbing sm:h-[460px]"></div>
+              <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5 text-[11px] font-mono-code">
+                <span class="rounded bg-black/70 px-2 py-1 text-rose-300">핫에어 속도: <strong id="hud3dAir">362 m/s (M 0.83)</strong></span>
+                <span class="rounded bg-black/70 px-2 py-1 text-orange-300">노즐·방사: <strong id="hud3dNozzles">2,470 / 2,470가닥 (GPU 셰이더)</strong></span>
+                <span class="rounded bg-black/70 px-2 py-1 text-emerald-300">평균 섬도: <strong id="hud3dFiber">1.67 μm</strong></span>
+                <span class="rounded bg-black/70 px-2 py-1 text-amber-300">DCD: <strong id="hud3dDcd">400 mm</strong></span>
+                <span class="rounded bg-black/70 px-2 py-1 text-slate-200">Setback: <strong id="hud3dSetback">1.2 mm</strong></span>
+              </div>
+              <div class="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 rounded bg-black/70 px-3 py-1.5 text-[11px] text-slate-200">
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-red-500"></span>고속 열풍 제트</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-white"></span>용융 연신 극세사</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-yellow-300"></span>Shot 비드(위험 시)</span>
+                <span class="flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-white border border-slate-400"></span>포집 극세사 웹</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 1: SEM Microfiber Visual & Quality Distribution -->
+        <div id="panelVisual" class="hidden space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">실시간 가상 SEM 극세사 웹 &amp; 포어 시각화 (100 × 100 μm 시야)</h2>
+                <p class="text-xs text-slate-500">로그정규 직경 분포, 충진율(Solidity), Shot 결함 위험을 물리 스케일로 실시간 렌더링합니다.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                  <input id="chkPoreOverlay" type="checkbox" checked class="rounded accent-sky-600" />
+                  <span>포어(기공) 표시</span>
+                </label>
+                <button id="btnReseed" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">시야 갱신</button>
+              </div>
+            </div>
+            <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-3 w-3 rounded-full border border-dashed border-sky-400 bg-sky-400/25"></span><strong>파란색 점선 원:</strong> 대표 포어(기공, 평균 d_pore 실스케일)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400 ring-1 ring-amber-700/40"></span><strong>노란색 구:</strong> Shot 결함(미연신 수지 덩어리, 위험 시 표시)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="inline-block h-1 w-4 rounded bg-sky-400"></span><strong>좌상단 하늘색 선:</strong> 1:1 실제 평균 섬도 기준선</span>
+            </div>
+            <div class="relative overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+              <canvas id="semCanvas" class="block h-72 w-full sm:h-80"></canvas>
+              <div class="pointer-events-none absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[11px] font-mono-code text-slate-100">
+                <span id="semOverlayInfo">Mean: 1.67 μm | CV: 27.3% | Pore: 9.1 μm</span>
+              </div>
+              <div class="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end rounded bg-black/75 px-2.5 py-1">
+                <div class="h-1.5 w-24 border-b-2 border-l-2 border-r-2 border-white"></div>
+                <span class="mt-0.5 text-[10px] font-mono-code font-semibold text-white">20 μm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Charts: Fiber Diameter PDF & Pore Size / Permeability -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold text-slate-800">섬유 직경 분포도 (Log-Normal PDF, μm)</h3>
+              <div class="relative h-60">
+                <canvas id="chartFiberDist"></canvas>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold text-slate-800">포어 사이즈 분포 (Mean Flow vs Bubble Point, μm)</h3>
+              <div class="relative h-60">
+                <canvas id="chartPoreDist"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CFD Flow Field & Cross-Die Uniformity -->
+        <div id="panelCfd" class="hidden space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">MB-Smart 2.1 다이 팁 단면 압축성 열풍 유동장 (Setback <span id="cfdSetbackLabel">1.2</span> mm)</h2>
+                <p class="text-xs text-slate-500">Ø0.32×3.84 mm 캐필러리 출구 및 60° 수렴 에어 나이프 제트 속도·마하수 분포</p>
+              </div>
+              <div class="flex gap-2 text-xs font-mono-code">
+                <span class="rounded bg-sky-50 px-2 py-1 font-semibold text-sky-800">출구 속도: <span id="cfdVair">362</span> m/s</span>
+                <span class="rounded bg-amber-50 px-2 py-1 font-semibold text-amber-800">Mach: <span id="cfdMach">0.83</span></span>
+                <span class="rounded bg-slate-100 px-2 py-1 font-semibold text-slate-700">풍량: <span id="cfdAirVol">2140</span> m³/h</span>
+              </div>
+            </div>
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-slate-950">
+              <canvas id="cfdCanvas" class="block h-72 w-full"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold text-slate-800">다이 팁 하부 중심선 열풍 속도 감쇠 (z = 0 ~ 120 mm)</h3>
+              <div class="relative h-60">
+                <canvas id="chartAirDecay"></canvas>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold text-slate-800">폭방향 (CD 1,960.4 mm / 2,470 Holes) 토출 균일도</h3>
+              <div class="relative h-60">
+                <canvas id="chartCdUniformity"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Rheology & Hardware Table -->
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500">유변학 및 도면 기반 유동해석 상세 파라미터</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-1.5 font-medium text-slate-500">다이 유효 천공 폭 / 홀 수</td>
+                    <td class="py-1.5 font-mono-code font-semibold text-slate-800">1,960.386 mm (2,470 holes, 32 HPI, 피치 0.794 mm)</td>
+                    <td class="py-1.5 font-medium text-slate-500">캐필러리 형상 (Detail N)</td>
+                    <td class="py-1.5 font-mono-code font-semibold text-slate-800">Ø0.32 mm × L 3.84 mm (L/D = 12.0)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 font-medium text-slate-500">용융 밀도 (ρ_melt)</td>
+                    <td id="tblRho" class="py-1.5 font-mono-code font-semibold text-slate-800">735 kg/m³</td>
+                    <td class="py-1.5 font-medium text-slate-500">체적 유량 (Q_total)</td>
+                    <td id="tblQvol" class="py-1.5 font-mono-code font-semibold text-slate-800">21.08 cm³/s</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 font-medium text-slate-500">캐필러리 벽면 전단속도 (γ̇_w)</td>
+                    <td id="tblGamma" class="py-1.5 font-mono-code font-semibold text-slate-800">2,976 s⁻¹</td>
+                    <td class="py-1.5 font-medium text-slate-500">Bird-Carreau 유효점도 (η_w)</td>
+                    <td id="tblEta" class="py-1.5 font-mono-code font-semibold text-slate-800">7.34 Pa·s (η₀ = 15.5)</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 font-medium text-slate-500">다공성 저항 계수 (Darcy D)</td>
+                    <td id="tblDarcy" class="py-1.5 font-mono-code font-semibold text-slate-800">1.86e+09 1/m²</td>
+                    <td class="py-1.5 font-medium text-slate-500">히팅 존 총 용량 (도면)</td>
+                    <td class="py-1.5 font-mono-code font-semibold text-slate-800">64.415 kW (12 Zones, Type K)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Live OpenFOAM Dictionary Generator -->
+        <div id="panelOpenfoam" class="hidden space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">현재 슬라이더 조건 → OpenFOAM v2312/v2406 딕셔너리 자동 생성</h2>
+                <p class="text-xs text-slate-500">함께 제공된 <code class="rounded bg-slate-100 px-1 py-0.5">MB_Smart_2.1_PP_PET_Simulator_PWA_v2.10.0.zip</code> 케이스에 바로 적용하거나 아래 명령어로 일괄 업데이트하세요.</p>
+              </div>
+              <button id="btnCopyCli" class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition">실행 명령어 복사</button>
+            </div>
+            <pre id="ofCliBox" class="overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs font-mono-code text-emerald-300"></pre>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-800">01_polymer_melt/constant/transportProperties</h3>
+                <button id="btnCopyTp" class="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">복사</button>
+              </div>
+              <pre id="ofTpBox" class="max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-[11px] font-mono-code text-sky-200"></pre>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-800">02_air_knife/0/p &amp; 0/T + fvOptions</h3>
+                <button id="btnCopyBc" class="rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50">복사</button>
+              </div>
+              <pre id="ofBcBox" class="max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-[11px] font-mono-code text-amber-200"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Enka Tecnica Manual Reference & Version Management -->
+        <div id="panelManual" class="hidden space-y-4">
+          <!-- Manual Spec & Drawing Comparison -->
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Enka Tecnica 매뉴얼 핵심 사양 (ET 멜트블로운 스마트 1,8-32)</h2>
+                <p class="text-xs text-slate-500">고객: (주) 익성 · 주문번호: 236996 · 도면번호: 4006654186 · 매뉴얼 기준일: 2023-08-09</p>
+              </div>
+              <span class="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">ECHO-MV3 압력·온도 센서 / Type K</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                    <th class="px-2.5 py-2 font-semibold">항목</th>
+                    <th class="px-2.5 py-2 font-semibold">실제 납품 사양 (도면 4006654186_K, AB1800)</th>
+                    <th class="px-2.5 py-2 font-semibold">매뉴얼 p.57 기재치 (1.3m 템플릿 참고)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr><td class="px-2.5 py-1.5 font-medium">유효 폭 / 노즐</td><td class="px-2.5 py-1.5 font-semibold text-slate-900">1.8 m (AB1800) · 2,470 holes (32 HPI, Ø0.32×3.84mm)</td><td class="px-2.5 py-1.5 text-slate-500">공칭 크기 1,3 표기 (템플릿 오기 주의)</td></tr>
+                  <tr><td class="px-2.5 py-1.5 font-medium">히팅 존 / 용량</td><td class="px-2.5 py-1.5 font-semibold text-slate-900">12존 (4.0~4.11) · 64.415 kW (카트리지 가열)</td><td class="px-2.5 py-1.5 text-slate-500">10존 · 46.815 kW</td></tr>
+                  <tr><td class="px-2.5 py-1.5 font-medium">총 중량 / 카세트</td><td class="px-2.5 py-1.5 font-semibold text-slate-900">1,944.5 kg (카세트 228.1 kg / 팁 27.0 kg / 나이프 36.3 kg)</td><td class="px-2.5 py-1.5 text-slate-500">1,494.5 kg</td></tr>
+                  <tr><td class="px-2.5 py-1.5 font-medium">최대 공기량 / 압력</td><td class="px-2.5 py-1.5 font-semibold text-slate-900">2,700 m³/h @ 2 bar abs · 최대 300 °C</td><td class="px-2.5 py-1.5 text-slate-500">1,800 m³/h · 최대 2 bar · 300 °C</td></tr>
+                  <tr><td class="px-2.5 py-1.5 font-medium">적용 수지 / 처리량</td><td class="px-2.5 py-1.5 font-semibold text-slate-900">PP (MFR 800–2000) &amp; PET (IV 0.636 기준 100 kg/h)</td><td class="px-2.5 py-1.5 text-slate-500">PP MFR 800–2000 · 65 kg/h</td></tr>
+                  <tr><td class="px-2.5 py-1.5 font-medium">안전 인터록 한계</td><td class="px-2.5 py-1.5 font-semibold text-rose-700" colspan="2">최소 시작 온도 145 °C · 최대 용융/에어 300 °C · 다이 팁 압력 20 bar (경고) / 30 bar (종료)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Torque & Calibration + 4-Stage Cleaning -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-600">체결 토크 &amp; 에어 나이프 보정 기준 (매뉴얼 p.20~39)</h3>
+              <div class="space-y-1.5 text-xs text-slate-700">
+                <div class="flex justify-between rounded bg-slate-50 px-2.5 py-1.5"><span>다이 팁 고정 나사 (중앙부터 체결)</span><strong class="font-mono-code text-slate-900">58 Nm</strong></div>
+                <div class="flex justify-between rounded bg-slate-50 px-2.5 py-1.5"><span>에어 나이프 고정 나사 / 나사산 핀</span><strong class="font-mono-code text-slate-900">60 Nm</strong></div>
+                <div class="flex justify-between rounded bg-slate-50 px-2.5 py-1.5"><span>다이 카세트 고정 나사 (열간 &gt;145°C / 냉간)</span><strong class="font-mono-code text-slate-900">175 Nm / 245 Nm</strong></div>
+                <div class="flex justify-between rounded bg-slate-50 px-2.5 py-1.5"><span>용융물 라인 볼트 (12.9등급, M20 냉간)</span><strong class="font-mono-code text-slate-900">475 Nm</strong></div>
+              </div>
+              <div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900">
+                <strong>현장 주의사항:</strong> 에어 나이프 오프셋(A/B 또는 B/A) 및 공극 보정(옵션 1 조정 핀 / 옵션 2 트랙션 볼트+조임 나사)은 반드시 <strong>냉간 상태</strong>에서 수행하고, 황동 필러 게이지로만 검증하세요. 트랙션 볼트 사용 시 조정 핀을 반드시 제거해야 합니다. 카세트 분해 시 <strong>테플론 씰(Ø3.2 mm)</strong>은 매번 신품으로 교체합니다.
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-600">4단계 다이 카세트 세척 프로토콜 (매뉴얼 p.48~54)</h3>
+              <ol class="space-y-2 text-xs text-slate-700">
+                <li class="rounded bg-slate-50 p-2"><strong class="text-slate-900">1. 예비 세척:</strong> 구리-베릴륨(Cu-Be) 스패틀·황동 브러시 사용. <strong>오래된 테플론 씰 완전 제거</strong>(미제거 시 열분해 중 산 생성으로 부품 부식).</li>
+                <li class="rounded bg-slate-50 p-2"><strong class="text-slate-900">2. 본 세척 (열분해 오븐):</strong> <strong>450 °C × 6시간</strong> (팁 위쪽 배치, CO₂/N₂ 퍼지, 애프터버너 10분). 에어 나이프 오염 지속 시 200 °C 가열 후 세척.</li>
+                <li class="rounded bg-slate-50 p-2"><strong class="text-slate-900">3. 중간 세척 (스팀):</strong> 고압 스팀 <strong>100–120 bar, 80 °C</strong> + 미세 구리 와이어(Ø0.3 mm)로 막힌 모세관 통공.</li>
+                <li class="rounded bg-slate-50 p-2"><strong class="text-slate-900">4. 미세 세척 (초음파):</strong> 탈염수 <strong>60 °C</strong> (예열 20–30분 + 초음파 30분) 후 온풍기·기류 인클로저로 완전 건조(녹 피막 방지).</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Real Factory Data & FITI SEM Calibration Table (261221 Excel) -->
+          <div class="rounded-xl border border-emerald-200 bg-white p-4 shadow-sm">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">생극 1호기 실측 공정조건 · FITI SEM 검증 기준 (261221 엑셀 반영)</h3>
+                <p class="text-xs text-slate-500">실제 HI700 PET/PP 방사 기록부 및 FITI SEM 실측 직경과 시뮬레이터 보정 수지를 1:1 매칭했습니다.</p>
+              </div>
+              <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">출처: 261221_MB_공정조건_섬도_정리.xlsx</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
+                    <th class="px-2 py-1.5 font-semibold">구분 / 로트</th>
+                    <th class="px-2 py-1.5 font-semibold">수지 (화이바 혼섬)</th>
+                    <th class="px-2 py-1.5 font-semibold">T-Die / 열풍</th>
+                    <th class="px-2 py-1.5 font-semibold">방사압 (게이지 / abs)</th>
+                    <th class="px-2 py-1.5 font-semibold">기어펌프 (RPM / % / psi)</th>
+                    <th class="px-2 py-1.5 font-semibold">DCD / 속도</th>
+                    <th class="px-2 py-1.5 font-semibold">FITI SEM 실측</th>
+                    <th class="px-2 py-1.5 font-semibold">적용</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-[11px] text-slate-700">
+                  <tr>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">④ 26.10.23<br><span class="text-[10px] font-normal text-slate-400">R26-08 후보2</span></td>
+                    <td class="px-2 py-1.5">PET HF-C01<br><span class="text-[10px] text-slate-400">S4038 30%</span></td>
+                    <td class="px-2 py-1.5 font-mono-code">300 / 305 °C</td>
+                    <td class="px-2 py-1.5 font-mono-code">4.14 psi · 26 kPa<br>(1.30 bar abs)</td>
+                    <td class="px-2 py-1.5 font-mono-code">31.5 rpm / 55% / 300 psi</td>
+                    <td class="px-2 py-1.5 font-mono-code">430 mm / 3.4 m/min</td>
+                    <td class="px-2 py-1.5 font-mono-code font-bold text-emerald-700">평균 5.37 μm<br><span class="text-[10px] font-normal text-slate-400">(5.04~5.79)</span></td>
+                    <td class="px-2 py-1.5"><button type="button" data-factory-preset="hfc01_4" class="rounded bg-emerald-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-emerald-700">불러오기</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">③ 26.09.10<br><span class="text-[10px] font-normal text-slate-400">R26-08 후보1</span></td>
+                    <td class="px-2 py-1.5">PET HF-C01<br><span class="text-[10px] text-slate-400">HFC4038 30%</span></td>
+                    <td class="px-2 py-1.5 font-mono-code">295 / 300 °C</td>
+                    <td class="px-2 py-1.5 font-mono-code">3.93 psi · 25 kPa<br>(1.28 bar abs)</td>
+                    <td class="px-2 py-1.5 font-mono-code">31.5 rpm / 55% / 300 psi</td>
+                    <td class="px-2 py-1.5 font-mono-code">500 mm / 3.2 m/min</td>
+                    <td class="px-2 py-1.5 font-mono-code font-bold text-emerald-700">평균 5.37 μm<br><span class="text-[10px] font-normal text-slate-400">(③·④ 중 1건)</span></td>
+                    <td class="px-2 py-1.5"><button type="button" data-factory-preset="hfc01_3" class="rounded bg-emerald-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-emerald-700">불러오기</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">①② 25.10.31<br><span class="text-[10px] font-normal text-slate-400">R25-12 매칭</span></td>
+                    <td class="px-2 py-1.5">HF-C01 + JSD285<br><span class="text-[10px] text-slate-400">S4038 30·50%</span></td>
+                    <td class="px-2 py-1.5 font-mono-code">306 / 300 °C</td>
+                    <td class="px-2 py-1.5 font-mono-code">4.41 psi · 29 kPa<br>(1.32 bar abs)</td>
+                    <td class="px-2 py-1.5 font-mono-code">31.5 rpm / 55% / 297~300 psi</td>
+                    <td class="px-2 py-1.5 font-mono-code">400 mm / 3.2~3.3 m/min</td>
+                    <td class="px-2 py-1.5 font-mono-code font-bold text-amber-700">평균 7.54 μm<br><span class="text-[10px] font-normal text-slate-400">(7.11~7.94)</span></td>
+                    <td class="px-2 py-1.5"><button type="button" data-factory-preset="c01_jsd" class="rounded bg-amber-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-amber-700">불러오기</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">PET 14차 TO<br><span class="text-[10px] font-normal text-slate-400">25.05.29</span></td>
+                    <td class="px-2 py-1.5">리싸이클 SD<br><span class="text-[10px] text-slate-400">IV 0.48 · SF 40%</span></td>
+                    <td class="px-2 py-1.5 font-mono-code">310 / 310 °C</td>
+                    <td class="px-2 py-1.5 font-mono-code">블로워 30%<br>(환산 참고 1.40 bar)</td>
+                    <td class="px-2 py-1.5 font-mono-code">토출압력 198 psi</td>
+                    <td class="px-2 py-1.5 font-mono-code">400 mm (참고)</td>
+                    <td class="px-2 py-1.5 font-mono-code font-bold text-sky-700">1.5~2.3 μm (웹)<br><span class="text-[10px] font-normal text-slate-400">2.1~6.5 (흡음재)</span></td>
+                    <td class="px-2 py-1.5"><button type="button" data-factory-preset="pet14" class="rounded bg-sky-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-sky-700">불러오기</button></td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-semibold text-slate-900">생극 1호기 PP<br><span class="text-[10px] font-normal text-slate-400">참고 비교</span></td>
+                    <td class="px-2 py-1.5">LG H7914 / HP461Y<br><span class="text-[10px] text-slate-400">SF 혼섬 35%</span></td>
+                    <td class="px-2 py-1.5 font-mono-code">240 / 245 °C</td>
+                    <td class="px-2 py-1.5 font-mono-code">실측 3.7 psi<br>(1.27 bar abs)</td>
+                    <td class="px-2 py-1.5 font-mono-code">31.5 rpm / 85%</td>
+                    <td class="px-2 py-1.5 font-mono-code">400 mm</td>
+                    <td class="px-2 py-1.5 font-mono-code font-bold text-sky-700">평균 4.80 μm<br><span class="text-[10px] font-normal text-slate-400">(타호기 4.40~4.95)</span></td>
+                    <td class="px-2 py-1.5"><button type="button" data-factory-preset="pp_h7914" class="rounded bg-sky-600 px-2 py-1 text-[10px] font-semibold text-white hover:bg-sky-700">불러오기</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mt-3 rounded-lg border border-sky-200 bg-sky-50/70 p-2.5 text-[11px] text-slate-700">
+              <div class="mb-1 flex flex-wrap items-center justify-between gap-1">
+                <strong class="text-sky-900">클래비스(Clavis) PET HF-C01 공식 TDS · COA 물성 (LOT 26R1-003)</strong>
+                <span class="font-mono-code text-[10px] text-sky-700">TDS 260824 · COA 26R1-003</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 text-[11px]">
+                <span>성상: <strong>White Pellet</strong></span>
+                <span>고유점도(IV): <strong>0.45 ± 0.03</strong> (COA 실측 <strong>0.44</strong>)</span>
+                <span>Color (b값): <strong>5.5 ± 2</strong> (COA 실측 <strong>5.6</strong>)</span>
+                <span>수분(출하): <strong>&lt;1,000 ppm</strong> (COA 실측 <strong>650 ppm</strong>)</span>
+                <span>TDS 건조 조건: <strong>80 °C × 12 h 이상</strong></span>
+                <span>TDS 압출 온도: <strong>280 ± 15 °C</strong> (265~295 °C)</span>
+              </div>
+              <p class="mt-1 text-[10px] text-amber-800">※ 출하 수분이 650 ppm이므로 280~300 °C 방사 전 제습 건조를 충분히 수행해야 가수분해로 인한 IV 저하·점도 변동을 방지할 수 있습니다.</p>
+            </div>
+            <p class="mt-2 text-[10px] leading-relaxed text-slate-500">
+              ※ 유의사항 (엑셀 원문 반영): R26-08(평균 5.37 μm)은 ③·④ 중 어느 로트 시료인지 미기록. PET 11~14차 TO의 블로워 출력(%)은 bar 절대압으로 직접 환산 불가하므로 참고치로 적용. PP SEM 직경(26.11)과 공정조건(24.02)은 측정 시기가 상이함.
+            </p>
+          </div>
+
+          <!-- Version Management & Config Backup -->
+          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">파일 버전 관리 &amp; 공정 조건 백업 (v2.10.0)</h3>
+                <p class="text-xs text-slate-500">시뮬레이터 및 조건 JSON 파일에 시맨틱 버전(v2.10.0)과 타임스탬프를 자동 기록합니다.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btnExportConfig" type="button" class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 transition">조건 JSON 내보내기 (v2.10.0)</button>
+                <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                  조건 JSON 불러오기
+                  <input id="inputImportConfig" type="file" accept=".json" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                    <th class="px-2.5 py-1.5 font-semibold">버전</th>
+                    <th class="px-2.5 py-1.5 font-semibold">일자</th>
+                    <th class="px-2.5 py-1.5 font-semibold">주요 변경 이력</th>
+                  </tr>
+                </thead>
+                <tbody id="versionHistoryBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- PWA Install Guide Modal -->
+  <div id="pwaInstallModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">MB-Smart 2.1 앱 설치 안내 (PWA)</h3>
+          <p class="mt-0.5 text-xs text-slate-500">PC 바탕화면과 모바일 홈 화면에 설치해 오프라인에서도 실행할 수 있습니다.</p>
+        </div>
+        <button id="btnClosePwaModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div id="pwaNativePromptBox" class="hidden rounded-xl border border-sky-200 bg-sky-50 p-3">
+          <div class="font-bold text-sky-900">바로 설치 가능</div>
+          <p class="mt-1 text-sky-800">현재 브라우저에서 원클릭 앱 설치를 지원합니다.</p>
+          <button id="btnTriggerNativeInstall" type="button" class="mt-2 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-700">지금 기기에 설치</button>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">1. Windows / macOS PC 설치</div>
+          <p class="mt-1">다운로드한 <code class="rounded bg-white px-1 py-0.5 font-mono-code">MB_Smart_2.1_PP_PET_Simulator_PWA_v2.10.0.zip</code> 압축을 푼 뒤, 폴더 안의 <code class="rounded bg-white px-1 py-0.5 font-mono-code">start_pwa_server.bat</code>(Windows) 또는 <code class="rounded bg-white px-1 py-0.5 font-mono-code">start_pwa_server.sh</code>(macOS)를 실행하세요. Chrome·Edge에서 <code class="rounded bg-white px-1 py-0.5 font-mono-code">http://localhost:8080</code>이 열리면 주소창 오른쪽 <strong>앱 설치</strong> 아이콘 또는 상단 <strong>앱 설치 (PWA)</strong> 버튼을 누르면 바탕화면 앱으로 등록됩니다.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">2. 스마트폰·태블릿 설치 (Android / iPhone)</div>
+          <p class="mt-1">모바일은 HTTPS 주소에서 설치해야 합니다. 압축 해제한 <code class="rounded bg-white px-1 py-0.5 font-mono-code">MB_Smart_2.1_PWA_v2.10.0</code> 폴더를 무료 정적 호스팅(예: <strong>Netlify Drop</strong> 또는 사내 HTTPS 서버)에 올린 뒤 접속하세요.</p>
+          <ul class="mt-1.5 list-disc pl-4 space-y-0.5 text-slate-600">
+            <li><strong>Android (Chrome):</strong> 상단 <strong>앱 설치 (PWA)</strong> 버튼 또는 메뉴(⋮) → <em>앱 설치</em></li>
+            <li><strong>iPhone / iPad (Safari):</strong> 하단 <strong>공유(□↑)</strong> 버튼 → <em>홈 화면에 추가</em></li>
+          </ul>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-emerald-900">
+          <strong>오프라인 사용:</strong> 온라인 상태에서 1회 실행하면 Service Worker가 시뮬레이터와 3D·차트 라이브러리를 기기에 자동 캐시하여 이후 오프라인에서도 동일하게 동작합니다.
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button id="btnOkPwaModal" type="button" class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Grounded Constants from Drawing 4006654186_K & GEV50K-1-101Z
+    // =========================================================================
+    const APP_VERSION = 'v2.10.0';
+    const APP_BUILD_DATE = '2026-12-21';
+    const VERSION_HISTORY = [
+      { ver: 'v2.10.0', date: '2026-12-21', notes: 'PC·모바일 공용 설치형 웹 앱(PWA) 패키징: manifest.webmanifest, 오프라인 Service Worker(sw.js), 앱 아이콘 4종, 원클릭 설치 버튼/안내 모달 및 모바일 터치 최적화' },
+      { ver: 'v2.9.1', date: '2026-12-21', notes: '클래비스 HF-C01 공식 TDS(260824) 및 COA(LOT 26R1-003) 실측 물성(IV 0.45±0.03 / 실측 0.44, 수분 650 ppm, 건조 80°C×12h+, 압출 280±15°C)을 유변 모델 및 5번 탭에 반영' },
+      { ver: 'v2.9.0', date: '2026-12-21', notes: '261221_MB_공정조건_섬도_정리.xlsx(생극 1호기 HI700·FITI SEM 실측) 반영 — 현장 보정 수지 4종(HF-C01, HF-C01+JSD285, 리싸이클 SD IV0.48, PP H7914), 상단 실측 프리셋 3종, 방사압 게이지 psi/kPa·토출압 psi·풍량 m³/min 실시간 병기 및 5번 탭 SEM 검증표 추가' },
+      { ver: 'v2.8.10', date: '2026-12-20', notes: 'PET 수지(칩) 선택 시 용융 수지 온도(T_melt)와 열풍 온도(T_air)를 자동으로 기본 300°C로 설정하도록 반영' },
+      { ver: 'v2.8.9', date: '2026-12-20', notes: '초기 로드·초기화 버튼·표준 PP 프리셋의 기본 포집 거리(DCD)를 400 mm로 변경' },
+      { ver: 'v2.8.8', date: '2026-12-20', notes: '목표 부직포 평량(GSM) 제어 범위를 5~1,000 g/m²(HI700 등 고평량 흡음재 포함)로 확장하고 3D 포집 웹 두께 스케일링 보정' },
+      { ver: 'v2.8.7', date: '2026-12-20', notes: '제조사 도면(4006654186_K)·매뉴얼(p.57) 기준 다이 팁 내압 4단계 범위(정상 0~16 / 주의 16~20 / 경고 20~30 / 위험 >30 bar)를 KPI 카드와 공정 진단 패널에 상시 표시' },
+      { ver: 'v2.8.6', date: '2026-12-19', notes: '1:1 실치수 섬도 모드에서 서브픽셀 탈락·회색 점 현상을 제거하는 화면 최소 픽셀 보정(1px 순백색 헤어라인) 및 3D 하단 범례 색상(빨간 열풍·흰색 극세사) 동기화' },
+      { ver: 'v2.8.5', date: '2026-12-19', notes: '3D Shot 결함 입자 크기(반경 1/4 축소)·발광·개수 및 가상 SEM Shot 액적 크기·개수를 실제 스케일에 가깝게 절제 표현' },
+      { ver: 'v2.8.4', date: '2026-12-19', notes: 'GPU 셰이더 MSAA 서브픽셀 외삽으로 극세사가 검게 보이던 버그 수정(vSide clamp), 전 각도 빌보드 폭 보정으로 2,470가닥 순백색(#FFFFFF) 연속 방사 구현' },
+      { ver: 'v2.8.3', date: '2026-12-19', notes: '빨간색 핫에어 입자 크기·밀도·투명도를 은은하게 절제하고, 2,470가닥 방사 극세사 전체를 선명한 순백색(#FFFFFF)으로 강조' },
+      { ver: 'v2.8.2', date: '2026-12-19', notes: '3D 포집 컨베이어 위 극세사 웹 및 냉각 방사 섬유를 선명한 순백색(#FFFFFF)으로 표시' },
+      { ver: 'v2.8.1', date: '2026-12-19', notes: '3D 내부 유로 투시 및 외부 분사 핫에어 입자·열풍 분산기 유동을 빨간색으로 통일 표시' },
+      { ver: 'v2.8.0', date: '2026-12-19', notes: 'GPU GLSL 버텍스 셰이더(ShaderMaterial) 업그레이드 — 2,470개 노즐 전체에서 2,470가닥 섬유 전수 실시간 방사(단일 드로우콜·60FPS)' },
+      { ver: 'v2.7.2', date: '2026-12-19', notes: '초기 로드·초기화 버튼·표준 PP 프리셋의 용융 수지 온도(T_melt 240°C) 및 열풍 에어 온도(T_air 245°C) 일괄 동기화' },
+      { ver: 'v2.7.1', date: '2026-12-19', notes: '3D 초기화 시 perfLen 변수 선언 순서 오류(WebGL 안내 문구 표시 버그) 긴급 수정' },
+      { ver: 'v2.7.0', date: '2026-12-19', notes: '체적효율 범위 1~100% 확장, 다이 팁 내압 출처 표기, DN125 개방형 중공 열풍관 및 내부 투시 핫에어 유동 구현, 핫에어 속도 연동 고속 섬유 방사, SEM 포어 원 축소·범례 추가, 초기화 온도(240°C/245°C) 반영' },
+      { ver: 'v2.6.0', date: '2026-12-19', notes: '상단 KPI에 핫에어 속도(m/s·Mach·유량) 카드 추가, 전체 텍스트 단어 단위 줄바꿈(word-break: keep-all) 적용 및 전 탭 텍스트 겹침·줄바꿈 자동 검증 완료' },
+      { ver: 'v2.5.1', date: '2026-12-19', notes: '가상 SEM 캔버스 오버레이 검은 박스 표시 버그 수정 및 1:1 평균 섬도 게이지 정상 렌더링' },
+      { ver: 'v2.5.0', date: '2026-12-19', notes: '3D 티다이 실제 노즐 2,470개(32 HPI · 피치 0.794mm · Ø0.32mm) InstancedMesh 구현, 3D 섬유 실제 평균 섬도(μm) 비례·1:1 실치수 연신 메쉬 및 SEM 평균 섬도 기준 게이지 추가' },
+      { ver: 'v2.4.0', date: '2026-12-19', notes: '엔카 테크닉스 매뉴얼(20230809, 주문 236996) 사양·20/30 bar 인터록·토크·4단계 세척 가이드 반영 및 파일/조건 JSON 버전 관리 추가' },
+      { ver: 'v2.3.0', date: '2026-12-19', notes: '앱 제목을 PP/PET 극세사 멜트블로운 유동해석 & 품질 시뮬레이터로 변경' },
+      { ver: 'v2.2.0', date: '2026-12-19', notes: '공정 변수 ▲/▼ 화살표 스텝 버튼·직접 입력, 사용자 수지/물성 추가 및 사용자 공정 조건·레시피 저장 기능 추가' },
+      { ver: 'v2.1.0', date: '2026-12-19', notes: '전체 공정 조건 제어 범위 확장 및 저IV 멜트블로운 PET(IV 0.45 / 0.50) 등급·라벨 보완' },
+      { ver: 'v2.0.0', date: '2026-12-19', notes: '도면 4006654186_K 1:100 실치수 3D WebGL(Three.js) MB-Smart 2.1 모델·투시 뷰·자동회전 OFF 기본값 적용' },
+      { ver: 'v1.0.0', date: '2026-12-19', notes: 'MB-Smart 2.1 PP/PET 극세사 품질 시뮬레이터 및 OpenFOAM v2312/v2406 CFD 케이스 패키지 초기 구축' }
+    ];
+
+    const DIE = {
+      nHoles: 2470,
+      shutdownTipBar: 30.0,
+      minStartTempC: 145.0,
+      maxManualTempC: 300.0,
+      maxManualAirBar: 2.0,
+      pitchMm: 0.794,
+      lPerfM: 1.960386,
+      dcM: 0.00032,
+      lcM: 0.00384,
+      pumpCcRev: 55.0,
+      maxTipBar: 20.0
+    };
+
+    const RESINS = {
+      pp800:  { name: 'PP MFI 800',  mfi: 800,  eta0Ref: 24.5, tRef: 260, lamRef: 0.0042, n: 0.62, Ea: 43000, rhoMelt: 738, rhoSolid: 905 },
+      pp1200: { name: 'PP MFI 1200', mfi: 1200, eta0Ref: 15.5, tRef: 260, lamRef: 0.0028, n: 0.65, Ea: 42000, rhoMelt: 735, rhoSolid: 905 },
+      pp1500: { name: 'PP MFI 1500', mfi: 1500, eta0Ref: 11.8, tRef: 260, lamRef: 0.0021, n: 0.68, Ea: 41000, rhoMelt: 732, rhoSolid: 905 },
+      pp1800: { name: 'PP MFI 1800', mfi: 1800, eta0Ref: 9.2,  tRef: 260, lamRef: 0.0016, n: 0.70, Ea: 40000, rhoMelt: 730, rhoSolid: 905 },
+      pet450: { name: 'PET IV 0.45', mfi: 0,    eta0Ref: 22.0, tRef: 290, lamRef: 0.0018, n: 0.72, Ea: 56000, rhoMelt: 1090,rhoSolid: 1380 },
+      pet500: { name: 'PET IV 0.50', mfi: 0,    eta0Ref: 42.0, tRef: 290, lamRef: 0.0024, n: 0.70, Ea: 58000, rhoMelt: 1090,rhoSolid: 1380 },
+      pet636:      { name: 'PET IV0.636',                mfi: 0,    eta0Ref: 165.0,tRef: 290, lamRef: 0.0045, n: 0.68, Ea: 60000, rhoMelt: 1090,rhoSolid: 1380, calDf: 1.00 },
+      pet_hfc01:   { name: 'PET HF-C01 (IV 0.44~0.45)',  mfi: 0,    eta0Ref: 21.0, tRef: 290, lamRef: 0.0017, n: 0.72, Ea: 56000, rhoMelt: 1090,rhoSolid: 1380, calDf: 2.892 },
+      pet_c01_jsd: { name: 'PET HF-C01+JSD285 (생극1)',  mfi: 0,    eta0Ref: 44.0, tRef: 290, lamRef: 0.0025, n: 0.69, Ea: 58000, rhoMelt: 1090,rhoSolid: 1380, calDf: 3.489 },
+      pet_rec_sd48:{ name: 'PET 리싸이클 SD IV0.48',     mfi: 0,    eta0Ref: 28.0, tRef: 290, lamRef: 0.0020, n: 0.71, Ea: 57000, rhoMelt: 1090,rhoSolid: 1380, calDf: 1.314 },
+      pp_h7914:    { name: 'PP LG H7914/HP461Y (생극1)', mfi: 1200, eta0Ref: 16.5, tRef: 260, lamRef: 0.0029, n: 0.65, Ea: 42000, rhoMelt: 735, rhoSolid: 905,  calDf: 1.582 }
+    };
+
+    const CTRL_META = {
+      tMelt: { slider: 'sTmelt', num: 'numTmelt', min: 180, max: 360, step: 1, decimals: 0 },
+      tAir:  { slider: 'sTair',  num: 'numTair',  min: 180, max: 380, step: 1, decimals: 0 },
+      pAir:  { slider: 'sPair',  num: 'numPair',  min: 1.05, max: 4.00, step: 0.01, decimals: 2 },
+      rpm:   { slider: 'sRpm',   num: 'numRpm',   min: 1, max: 120, step: 0.5, decimals: 1 },
+      eff:   { slider: 'sEff',   num: 'numEff',   min: 1, max: 100, step: 1, decimals: 0 },
+      dcd:   { slider: 'sDcd',   num: 'numDcd',   min: 50, max: 800, step: 10, decimals: 0 },
+      gsm:   { slider: 'sGsm',   num: 'numGsm',   min: 5, max: 1000, step: 5, decimals: 0 }
+    };
+
+    const BUILTIN_RESIN_KEYS = new Set(Object.keys(RESINS));
+    let customConds = [];
+    let customPresets = [];
+
+    // Application State
+    const state = {
+      resinKey: 'pp1200',
+      setback: 1.2,
+      tMelt: 240,
+      tAir: 245,
+      pAir: 1.80,
+      rpm: 25.0,
+      eff: 92,
+      dcd: 400,
+      gsm: 25,
+      showPores: true,
+      seed: 42,
+      activeTab: '3d'
+    };
+
+    function loadUserStorage() {
+      try {
+        const savedResins = JSON.parse(localStorage.getItem('mbsmart_custom_resins') || '{}');
+        Object.keys(savedResins).forEach(k => { RESINS[k] = savedResins[k]; });
+        customConds = JSON.parse(localStorage.getItem('mbsmart_custom_conds') || '[]');
+        customPresets = JSON.parse(localStorage.getItem('mbsmart_custom_presets') || '[]');
+      } catch (e) {}
+    }
+
+    function saveUserStorage() {
+      try {
+        const customR = {};
+        Object.keys(RESINS).forEach(k => { if (!BUILTIN_RESIN_KEYS.has(k)) customR[k] = RESINS[k]; });
+        localStorage.setItem('mbsmart_custom_resins', JSON.stringify(customR));
+        localStorage.setItem('mbsmart_custom_conds', JSON.stringify(customConds));
+        localStorage.setItem('mbsmart_custom_presets', JSON.stringify(customPresets));
+      } catch (e) {}
+    }
+
+    function refreshResinSelect() {
+      const sel = document.getElementById('resinSelect');
+      const cur = state.resinKey;
+      // Remove previously appended custom options
+      Array.from(sel.options).forEach(opt => {
+        if (!BUILTIN_RESIN_KEYS.has(opt.value)) opt.remove();
+      });
+      Object.keys(RESINS).forEach(k => {
+        if (!BUILTIN_RESIN_KEYS.has(k)) {
+          const r = RESINS[k];
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = `[사용자] ${r.name} (η₀ ${r.eta0Ref} Pa·s @ ${r.tRef}°C)`;
+          sel.appendChild(opt);
+        }
+      });
+      sel.value = RESINS[cur] ? cur : 'pp1200';
+      state.resinKey = sel.value;
+      document.getElementById('btnDelCustomResin').classList.toggle('hidden', BUILTIN_RESIN_KEYS.has(state.resinKey));
+    }
+
+    function renderCustomCondsUI() {
+      const box = document.getElementById('customCondList');
+      if (!customConds.length) {
+        box.innerHTML = '<div class="text-[11px] text-slate-400">추가된 사용자 공정 변수가 없습니다.</div>';
+        return;
+      }
+      box.innerHTML = customConds.map((c, idx) => `
+        <div class="flex items-center justify-between gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
+          <div class="min-w-0 flex-1">
+            <div class="truncate font-semibold text-slate-700">${c.name}</div>
+            <div class="text-[10px] text-slate-400">${c.effect === 'solidity' ? '포어/충진율 연동' : c.effect === 'attenuation' ? '섬도 연신 연동' : '모니터링'}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="number" data-cc-idx="${idx}" value="${c.val}" step="${c.step}" class="cc-input w-16 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right font-mono-code text-xs font-semibold text-indigo-700" />
+            <span class="text-[11px] text-slate-500">${c.unit}</span>
+            <div class="flex flex-col overflow-hidden rounded">
+              <button type="button" data-cc-step="${idx}" data-cc-dir="1" class="step-btn rounded-t">▲</button>
+              <button type="button" data-cc-step="${idx}" data-cc-dir="-1" class="step-btn rounded-b border-t-0">▼</button>
+            </div>
+            <button type="button" data-cc-del="${idx}" class="ml-0.5 text-slate-400 hover:text-rose-600" title="삭제">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomPresetsUI() {
+      const box = document.getElementById('customPresetList');
+      if (!customPresets.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = customPresets.map((p, idx) => `
+        <span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+          <button type="button" data-cp-apply="${idx}" class="hover:underline">${p.name}</button>
+          <button type="button" data-cp-del="${idx}" class="text-emerald-500 hover:text-rose-600" title="삭제">✕</button>
+        </span>
+      `).join('');
+    }
+
+    let chartFiber = null;
+    let chartPore = null;
+    let chartAirDecay = null;
+    let chartCd = null;
+
+    // Seeded PRNG (Mulberry32) for deterministic, smooth SEM rendering
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randn(rng) {
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // =========================================================================
+    // Core Physics & Quality Prediction Engine
+    // =========================================================================
+    function solveModel() {
+      const r = RESINS[state.resinKey];
+      const Rgas = 8.3144626;
+      const aT = Math.exp((r.Ea / Rgas) * (1.0 / (state.tMelt + 273.15) - 1.0 / (r.tRef + 273.15)));
+      const eta0 = r.eta0Ref * aT;
+      const lam = r.lamRef * aT;
+      const etaInf = 0.01;
+
+      const qTotalM3s = (state.rpm * DIE.pumpCcRev * (state.eff / 100.0) / 60.0) * 1e-6;
+      const qTotalCm3s = qTotalM3s * 1e6;
+      const mDotKgH = qTotalM3s * r.rhoMelt * 3600.0;
+      const qHoleGMin = (mDotKgH * 1000.0 / 60.0) / DIE.nHoles;
+      const qHoleM3s = qTotalM3s / DIE.nHoles;
+
+      const gammaApp = (32.0 * qHoleM3s) / (Math.PI * Math.pow(DIE.dcM, 3));
+      const gammaW = gammaApp * (3.0 * r.n + 1.0) / (4.0 * r.n);
+      const etaW = etaInf + (eta0 - etaInf) * Math.pow(1.0 + Math.pow(lam * gammaW, 2), (r.n - 1.0) / 2.0);
+
+      const tauW = etaW * gammaW;
+      const dpTipPa = 4.0 * tauW * (DIE.lcM / DIE.dcM + 1.5);
+      const dpTipBar = dpTipPa / 1e5;
+
+      // Compressible Air Knife Jet
+      const TairK = state.tAir + 273.15;
+      const P0 = state.pAir * 1e5;
+      const Patm = 101325.0;
+      const gam = 1.4;
+      const Ra = 287.058;
+      const pr = Math.max(1.01, P0 / Patm);
+      const Misen = Math.sqrt(Math.max(0.0, (2.0 / (gam - 1.0)) * (Math.pow(pr, (gam - 1.0) / gam) - 1.0)));
+      const Mexit = Math.min(1.0, Misen * 0.88);
+      const Texit = TairK / (1.0 + 0.5 * (gam - 1.0) * Mexit * Mexit);
+      const vAir = Mexit * Math.sqrt(gam * Ra * Texit);
+
+      const gapM = state.setback * 1e-3;
+      const Aslots = 2.0 * DIE.lPerfM * gapM;
+      const rhoExit = Patm / (Ra * Texit);
+      const mAirKgS = 0.82 * rhoExit * Aslots * vAir;
+      const rhoPlenum = P0 / (Ra * TairK);
+      const airVolPlenumM3h = (mAirKgS / rhoPlenum) * 3600.0;
+
+      // Fiber Diameter (um)
+      const setbackFactor = state.setback <= 1.25 ? 1.0 : 1.08;
+      const tempAtten = Math.exp(-0.008 * (state.tAir - 265.0));
+      let dF = 2.15 * Math.pow(Math.max(0.02, qHoleGMin) / 0.37, 0.34)
+                    * Math.pow(Math.max(0.5, etaW) / 10.0, 0.26)
+                    * Math.pow(280.0 / Math.max(40.0, vAir), 0.68)
+                    * setbackFactor * tempAtten;
+      // Apply optional user-added custom condition effects
+      let customAttenMult = 1.0;
+      let customSolMult = 1.0;
+      customConds.forEach(c => {
+        const ratio = c.baseVal ? (c.val / c.baseVal) : 1.0;
+        if (c.effect === 'attenuation') customAttenMult *= Math.pow(Math.max(0.2, ratio), -0.18);
+        if (c.effect === 'solidity') customSolMult *= Math.pow(Math.max(0.2, ratio), 0.22);
+      });
+      dF = Math.max(0.25, Math.min(30.0, dF * customAttenMult * (r.calDf || 1.0)));
+
+      // dtex & Denier: dtex = (pi/4) * d(um)^2 * rho_solid(g/cm3) * 1e-2
+      const rhoSolidGcc = r.rhoSolid / 1000.0;
+      const dtex = (Math.PI / 4.0) * dF * dF * rhoSolidGcc * 0.01;
+      const denier = dtex * 0.9;
+
+      // Distribution CV% & Log-normal quantiles
+      let cvPct = 24.0 + 10.0 * Math.max(0.0, Mexit - 0.72)
+                       + (state.setback > 1.25 ? 0.0 : 2.2)
+                       + 4.0 * Math.max(0.0, (etaW - 15.0) / 15.0)
+                       + 3.5 * Math.max(0.0, (92 - state.eff) / 15.0);
+      cvPct = Math.max(14.0, Math.min(55.0, cvPct));
+
+      const cvDec = cvPct / 100.0;
+      const sigmaLn = Math.sqrt(Math.log(1.0 + cvDec * cvDec));
+      const muLn = Math.log(dF) - 0.5 * sigmaLn * sigmaLn;
+      const d10 = Math.exp(muLn - 1.2816 * sigmaLn);
+      const d50 = Math.exp(muLn);
+      const d90 = Math.exp(muLn + 1.2816 * sigmaLn);
+
+      // Web Solidity, Mean Flow Pore Size & Bubble Point
+      const solidity = Math.max(0.04, Math.min(0.32, 0.115 * Math.pow(250.0 / state.dcd, 0.55) * Math.pow(state.gsm / 25.0, 0.18) * customSolMult));
+      const dPore = dF * (1.85 / Math.sqrt(solidity));
+      const dBubble = dPore * (1.92 + 0.008 * (cvPct - 24.0));
+
+      // Estimated Air Permeability (L/m2/s @ 200 Pa) via Davies/Kozeny scaling
+      const thicknessM = (state.gsm * 1e-3) / (r.rhoSolid * solidity);
+      const airPerm = Math.max(2, Math.min(1800, 145.0 * Math.pow(dPore / 9.1, 1.85) * (0.00024 / Math.max(0.00005, thicknessM))));
+
+      // Line Speed (m/min) for AB1800 (1.8 m effective web width)
+      const lineSpeedMMin = (mDotKgH * 1000.0 / 60.0) / (state.gsm * 1.8);
+
+      // Darcy coefficient D for OpenFOAM fvOptions
+      const uSup = qTotalM3s / (DIE.lPerfM * 0.001);
+      const dDarcy = dpTipPa / Math.max(1e-9, eta0 * uSup * DIE.lcM);
+
+      // Risk Diagnostics
+      const shotScore = (etaW > 18 ? 2 : etaW > 12 ? 1 : 0) + (qHoleGMin > 0.65 ? 1 : 0) + (state.tAir < 245 ? 1 : 0);
+      const flyScore = (Mexit > 0.90 ? 2 : Mexit > 0.84 ? 1 : 0) + (r.mfi >= 1500 && state.tAir > 280 ? 1 : 0);
+      const ropingScore = (state.dcd < 200 ? 2 : state.dcd < 230 ? 1 : 0) + (Mexit > 0.85 ? 1 : 0);
+
+      // CD Uniformity CV% (coat-hanger improves with shear-thinning match, degrades slightly at extreme viscosity/low eff)
+      const cdCvPct = Math.max(0.8, Math.min(4.8, 1.35 + Math.abs(r.n - 0.65) * 4.5 + Math.max(0, (92 - state.eff) * 0.06)));
+
+      return {
+        r, eta0, nu0: eta0 / r.rhoMelt, nuInf: etaInf / r.rhoMelt, lam, etaW, gammaW,
+        qTotalM3s, qTotalCm3s, mDotKgH, qHoleGMin, qHoleM3s, dpTipBar,
+        vAir, Mexit, mAirKgS, airVolPlenumM3h,
+        dF, dtex, denier, cvPct, muLn, sigmaLn, d10, d50, d90,
+        solidity, dPore, dBubble, airPerm, lineSpeedMMin, dDarcy,
+        shotScore, flyScore, ropingScore, cdCvPct
+      };
+    }
+
+    // =========================================================================
+    // Visual 1: SEM Microfiber Web & Pore Canvas
+    // =========================================================================
+    function drawSemCanvas(res) {
+      const canvas = document.getElementById('semCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.max(300, Math.floor(rect.width));
+      const H = Math.max(240, Math.floor(rect.height));
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // Field of view = 100 um horizontally
+      const pxPerUm = W / 100.0;
+
+      // Dark SEM background with subtle vignette
+      const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, W * 0.7);
+      bg.addColorStop(0, '#1e293b');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const rng = mulberry32(state.seed);
+
+
+
+      // Number of rendered fibers scales with solidity & inverse diameter
+      const targetFibers = Math.max(35, Math.min(260, Math.round(135 * (res.solidity / 0.115) * (2.2 / Math.max(0.8, res.dF)))));
+
+      for (let i = 0; i < targetFibers; i++) {
+        const depth = i / targetFibers; // 0 = back, 1 = front
+        const diamUm = Math.max(0.35, Math.min(18.0, Math.exp(res.muLn + res.sigmaLn * randn(rng))));
+        const lw = Math.max(0.7, diamUm * pxPerUm);
+
+        // Random smooth Bezier fiber path crossing the viewport
+        const angle = rng() * Math.PI * 2;
+        const cx = rng() * W;
+        const cy = rng() * H;
+        const span = Math.max(W, H) * 0.9;
+        const x0 = cx - Math.cos(angle) * span;
+        const y0 = cy - Math.sin(angle) * span;
+        const x1 = cx + Math.cos(angle) * span;
+        const y1 = cy + Math.sin(angle) * span;
+        const curl = (rng() - 0.5) * (res.ropingScore >= 2 ? 25 : 90);
+        const mx = cx - Math.sin(angle) * curl;
+        const my = cy + Math.cos(angle) * curl;
+
+        const lum = Math.round(95 + depth * 145);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(mx, my, x1, y1);
+        ctx.strokeStyle = `rgba(${lum}, ${Math.min(255, lum + 8)}, ${Math.min(255, lum + 18)}, ${0.42 + depth * 0.55})`;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Highlight specular ridge on thicker foreground fibers
+        if (depth > 0.65 && lw > 2.0) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.22 * depth})`;
+          ctx.lineWidth = Math.max(0.6, lw * 0.25);
+          ctx.stroke();
+        }
+      }
+
+      // Render Shot beads if Shot risk is elevated
+      if (res.shotScore >= 2) {
+        const nShots = res.shotScore >= 3 ? 4 : 2;
+        for (let s = 0; s < nShots; s++) {
+          const sx = 30 + rng() * (W - 60);
+          const sy = 30 + rng() * (H - 60);
+          const sr = (2.2 + rng() * 2.4) * pxPerUm * 0.5;
+          const sg = ctx.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, 1, sx, sy, sr);
+          sg.addColorStop(0, '#fef08a');
+          sg.addColorStop(0.6, '#f59e0b');
+          sg.addColorStop(1, '#78350f');
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fillStyle = sg;
+          ctx.fill();
+        }
+      }
+
+      // Representative pore overlay circles (4~6 well-spaced pores, labeled with diameter)
+      if (state.showPores) {
+        const targetPores = res.dPore > 18 ? 4 : 5;
+        const placed = [];
+        for (let attempt = 0; attempt < 60 && placed.length < targetPores; attempt++) {
+          const prUm = Math.max(1.5, res.dPore * (0.82 + 0.36 * rng()));
+          const prPx = Math.min(48, (prUm * 0.5) * pxPerUm);
+          const px = Math.max(prPx + 24, 24 + rng() * (W - 48 - prPx));
+          const py = Math.max(prPx + 54, 54 + rng() * (H - 96 - prPx));
+          const overlapsExisting = placed.some(p => Math.hypot(p.x - px, p.y - py) < (p.r + prPx + 18));
+          if (!overlapsExisting) {
+            placed.push({ x: px, y: py, r: prPx, um: prUm });
+          }
+        }
+        placed.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.20)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.95)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      }
+
+      // True 1:1 scale Mean Fiber Diameter (dF) visual reference gauge
+      const meanPx = Math.max(1.0, res.dF * pxPerUm);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+      ctx.fillRect(12, 12, 198, 34);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(12, 12, 198, 34);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = meanPx;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(24, 29);
+      ctx.lineTo(62, 29);
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`실제 평균 섬도: ${res.dF.toFixed(2)} μm (1:1)`, 72, 32);
+
+      document.getElementById('semOverlayInfo').textContent =
+        `Mean: ${res.dF.toFixed(2)} μm | CV: ${res.cvPct.toFixed(1)}% | Pore: ${res.dPore.toFixed(1)} μm | Solidity: ${(res.solidity * 100).toFixed(1)}%`;
+    }
+
+    // =========================================================================
+    // Visual 2: Die Tip Cross-Section & Compressible Air Plume Canvas
+    // =========================================================================
+    function drawCfdCanvas(res) {
+      const canvas = document.getElementById('cfdCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.floor(rect.width);
+      const H = Math.floor(rect.height);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const tipY = H * 0.34;
+      const gapPx = state.setback <= 1.25 ? 11 : 15;
+      const setbackPx = state.setback <= 1.25 ? 11 : 15;
+
+      // Draw compressible hot-air plume below die tip
+      const machNorm = Math.min(1.0, res.Mexit / 1.0);
+      for (let y = tipY; y < H; y += 2) {
+        const zNorm = (y - tipY) / (H - tipY);
+        const halfSpread = (gapPx * 1.4) + zNorm * (W * 0.24);
+        const decay = 1.0 / (1.0 + 3.8 * zNorm);
+        const intensity = machNorm * decay;
+        const g = ctx.createLinearGradient(cx - halfSpread, y, cx + halfSpread, y);
+        const rCol = Math.round(255 * Math.min(1, intensity * 1.4));
+        const gCol = Math.round(180 * Math.min(1, intensity * 1.1));
+        const bCol = Math.round(255 * (1.0 - Math.min(1, intensity)));
+        g.addColorStop(0, 'rgba(15, 23, 42, 0)');
+        g.addColorStop(0.32, `rgba(${rCol}, ${gCol}, ${bCol}, ${0.55 * decay})`);
+        g.addColorStop(0.5, `rgba(${Math.min(255, rCol + 40)}, ${Math.min(255, gCol + 40)}, ${Math.max(40, bCol)}, ${0.85 * decay})`);
+        g.addColorStop(0.68, `rgba(${rCol}, ${gCol}, ${bCol}, ${0.55 * decay})`);
+        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - halfSpread, y, halfSpread * 2, 2.5);
+      }
+
+      // Draw Die Nosepiece (60 deg included angle)
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 56, 0);
+      ctx.lineTo(cx + 56, 0);
+      ctx.lineTo(cx + 8, tipY);
+      ctx.lineTo(cx - 8, tipY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Polymer Capillary Bore (Ø0.32 x 3.84 mm)
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(cx - 2.5, 0, 5, tipY);
+
+      // Attenuating Polymer Fiber Stream (whipping wave)
+      ctx.beginPath();
+      ctx.moveTo(cx, tipY);
+      for (let y = tipY; y < H; y += 3) {
+        const zNorm = (y - tipY) / (H - tipY);
+        const amp = zNorm * zNorm * (14 + 28 * res.Mexit);
+        const x = cx + Math.sin(zNorm * 24) * amp;
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = Math.max(1.2, Math.min(3.5, res.dF * 0.6));
+      ctx.stroke();
+
+      // Air Knives (Left & Right) with exact Setback
+      const knifeBottomY = tipY + setbackPx;
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#94a3b8';
+      // Left air knife
+      ctx.beginPath();
+      ctx.moveTo(cx - 170, 0);
+      ctx.lineTo(cx - 56 - gapPx, 0);
+      ctx.lineTo(cx - 8 - gapPx, knifeBottomY);
+      ctx.lineTo(cx - 170, knifeBottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right air knife
+      ctx.beginPath();
+      ctx.moveTo(cx + 170, 0);
+      ctx.lineTo(cx + 56 + gapPx, 0);
+      ctx.lineTo(cx + 8 + gapPx, knifeBottomY);
+      ctx.lineTo(cx + 170, knifeBottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('Air Knife A/B', cx - 155, 24);
+      ctx.fillText('Air Knife B', cx + 92, 24);
+      ctx.fillStyle = '#fdba74';
+      ctx.fillText('Melt Ø0.32×3.84mm', cx - 48, 22);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`Gap ${state.setback.toFixed(1)}mm / Setback ${state.setback.toFixed(1)}mm`, cx + 18, knifeBottomY + 18);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(`Attenuation Zone (v_exit = ${res.vAir.toFixed(0)} m/s, M = ${res.Mexit.toFixed(2)})`, 14, H - 14);
+    }
+
+    // =========================================================================
+    // Charts (Chart.js 4.4.1)
+    // =========================================================================
+    function updateCharts(res) {
+      // 1) Fiber Diameter Distribution (Log-Normal PDF)
+      const maxX = Math.max(5.0, Math.ceil(res.d90 * 1.45));
+      const bins = 24;
+      const labelsF = [];
+      const dataF = [];
+      for (let i = 0; i < bins; i++) {
+        const x = ((i + 0.5) / bins) * maxX;
+        labelsF.push(x.toFixed(2));
+        const pdf = (1.0 / (x * res.sigmaLn * Math.sqrt(2 * Math.PI))) *
+                    Math.exp(-Math.pow(Math.log(x) - res.muLn, 2) / (2 * res.sigmaLn * res.sigmaLn));
+        dataF.push(Number((pdf * (maxX / bins) * 100).toFixed(2)));
+      }
+
+      if (!chartFiber) {
+        chartFiber = new Chart(document.getElementById('chartFiberDist'), {
+          type: 'bar',
+          data: {
+            labels: labelsF,
+            datasets: [{
+              label: '빈도 (%)',
+              data: dataF,
+              backgroundColor: 'rgba(2, 132, 199, 0.72)',
+              borderColor: '#0369a1',
+              borderWidth: 1,
+              borderRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: '섬유 직경 (μm)', font: { size: 11 } }, ticks: { maxTicksLimit: 8, font: { size: 10 } } },
+              y: { title: { display: true, text: '분포 비율 (%)', font: { size: 11 } }, beginAtZero: true, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      } else {
+        chartFiber.data.labels = labelsF;
+        chartFiber.data.datasets[0].data = dataF;
+        chartFiber.update('none');
+      }
+
+      // 2) Pore Size Distribution
+      const maxP = Math.max(20.0, Math.ceil(res.dBubble * 1.3));
+      const pSigma = Math.max(0.22, res.sigmaLn * 1.05);
+      const pMu = Math.log(res.dPore) - 0.5 * pSigma * pSigma;
+      const labelsP = [];
+      const dataP = [];
+      for (let i = 0; i < bins; i++) {
+        const x = ((i + 0.5) / bins) * maxP;
+        labelsP.push(x.toFixed(1));
+        const pdf = (1.0 / (x * pSigma * Math.sqrt(2 * Math.PI))) *
+                    Math.exp(-Math.pow(Math.log(x) - pMu, 2) / (2 * pSigma * pSigma));
+        dataP.push(Number((pdf * (maxP / bins) * 100).toFixed(2)));
+      }
+
+      if (!chartPore) {
+        chartPore = new Chart(document.getElementById('chartPoreDist'), {
+          type: 'line',
+          data: {
+            labels: labelsP,
+            datasets: [{
+              label: '기공 분포 (%)',
+              data: dataP,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.16)',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: '포어 사이즈 (μm)', font: { size: 11 } }, ticks: { maxTicksLimit: 8, font: { size: 10 } } },
+              y: { title: { display: true, text: '기공 분율 (%)', font: { size: 11 } }, beginAtZero: true, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      } else {
+        chartPore.data.labels = labelsP;
+        chartPore.data.datasets[0].data = dataP;
+        chartPore.update('none');
+      }
+
+      // 3) Centerline Air Velocity Decay
+      const zPts = [0, 5, 10, 15, 20, 30, 40, 50, 65, 80, 100, 120];
+      const decayFactor = state.setback <= 1.25 ? 0.042 : 0.036;
+      const vDecay = zPts.map(z => Number((res.vAir / (1.0 + decayFactor * z)).toFixed(1)));
+      if (!chartAirDecay) {
+        chartAirDecay = new Chart(document.getElementById('chartAirDecay'), {
+          type: 'line',
+          data: {
+            labels: zPts.map(z => `${z}mm`),
+            datasets: [{
+              label: '중심선 열풍 속도 (m/s)',
+              data: vDecay,
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.12)',
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: '다이 팁 하부 거리 z (mm)', font: { size: 11 } } },
+              y: { title: { display: true, text: '열풍 속도 (m/s)', font: { size: 11 } }, beginAtZero: true }
+            }
+          }
+        });
+      } else {
+        chartAirDecay.data.datasets[0].data = vDecay;
+        chartAirDecay.update('none');
+      }
+
+      // 4) Cross-Die Uniformity (CD 1960.386 mm)
+      const cdLabels = [];
+      const cdVals = [];
+      for (let i = -10; i <= 10; i++) {
+        const posMm = Math.round(i * 98);
+        cdLabels.push(`${posMm}`);
+        const frac = Math.abs(i) / 10.0;
+        const drop = (res.cdCvPct / 100.0) * (1.8 * frac * frac - 0.6);
+        cdVals.push(Number((100.0 * (1.0 - drop)).toFixed(2)));
+      }
+      if (!chartCd) {
+        chartCd = new Chart(document.getElementById('chartCdUniformity'), {
+          type: 'line',
+          data: {
+            labels: cdLabels,
+            datasets: [{
+              label: '상대 토출 유량 (%)',
+              data: cdVals,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.12)',
+              fill: true,
+              tension: 0.35
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: '다이 폭방향 위치 (mm, 중심=0)', font: { size: 11 } } },
+              y: { title: { display: true, text: '정규화 유량 (%)', font: { size: 11 } }, min: 92, max: 105 }
+            }
+          }
+        });
+      } else {
+        chartCd.data.datasets[0].data = cdVals;
+        chartCd.update('none');
+      }
+    }
+
+    // =========================================================================
+    // OpenFOAM Dictionary Live Preview
+    // =========================================================================
+    function updateOpenfoamSnippets(res) {
+      const mfiArg = res.r.mfi > 0 ? res.r.mfi : 1200;
+      const cli = `python3 scripts/mb_smart_21_openfoam_driver.py \\\n  --mfi ${mfiArg} --t_melt ${state.tMelt} --t_air ${state.tAir} \\\n  --p_air ${state.pAir.toFixed(2)} --rpm ${state.rpm.toFixed(1)} --eff ${state.eff} \\\n  --setback ${state.setback.toFixed(1)} --dcd ${state.dcd} --gsm ${state.gsm} --apply`;
+      document.getElementById('ofCliBox').textContent = cli;
+
+      const tp = `// Resin: ${res.r.name} @ ${state.tMelt} C (rho = ${res.r.rhoMelt} kg/m3)
+transportModel  BirdCarreau;
+BirdCarreauCoeffs
+{
+    nu0     nu0 [0 2 -1 0 0 0 0] ${res.nu0.toExponential(5)};
+    nuInf   nuInf [0 2 -1 0 0 0 0] ${res.nuInf.toExponential(3)};
+    k       k [0 0 1 0 0 0 0] ${res.lam.toExponential(4)};
+    n       n [0 0 0 0 0 0 0] ${res.r.n.toFixed(3)};
+    a       a [0 0 0 0 0 0 0] 2;
+}
+// Half-Symmetry Melt Inlet (01_polymer_melt/0/U)
+volumetricFlowRate constant ${(res.qTotalM3s / 2).toExponential(5)}; // m3/s`;
+      document.getElementById('ofTpBox').textContent = tp;
+
+      const airFolder = state.setback <= 1.25 ? '02_air_knife_compressible_setback12' : '02_air_knife_compressible_setback15';
+      const bc = `// Target Air Case: ${airFolder}
+// 0/p -> airInlet
+type    totalPressure;
+p0      uniform ${Math.round(state.pAir * 1e5)}; // Pa (${state.pAir.toFixed(2)} bar abs)
+
+// 0/T -> airInlet
+type    totalTemperature;
+T0      uniform ${(state.tAir + 273.15).toFixed(2)}; // K (${state.tAir} C)
+
+// 01_polymer_melt/constant/fvOptions (2470 Holes Darcy)
+d       (1e11 1e11 ${res.dDarcy.toExponential(3)}); // [1/m2]`;
+      document.getElementById('ofBcBox').textContent = bc;
+    }
+
+
+    // =========================================================================
+    // Real-Time 3D MB-Smart 2.1 Exact CAD Model (Drawing 4006654186_K & GEV50K-1-101Z)
+    // True 1:100 Scale: 1 scene unit = 100 mm
+    //   Beam Length X: 2306 mm body / 2352 mm overall with air flanges
+    //   Beam Width  Z: 930 mm (±465 mm)
+    //   Body Height Y: 436.5 mm (die tip Y=0 -> top deck Y=4.365)
+    //   Melt Flange Y: 877.1 mm (440.6 mm column above top deck)
+    //   Total Height : 1167 mm (top of GEV50K-1-101Z gear pump)
+    // =========================================================================
+    let sim3d = {
+      initialized: false,
+      playing: true,
+      autoRotate: false,
+      trueFiberScale: false,
+      xray: false,
+      rafId: null,
+      scene: null,
+      camera: null,
+      renderer: null,
+      // Default 3/4 CAD isometric view matching official MB-Smart product photo
+      theta: 1.05,
+      phi: 1.26,
+      radius: 35.5,
+      targetY: 2.2,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      shellMat: null,
+      shellEdges: null,
+      airKnifeL: null,
+      airKnifeR: null,
+      collectorGroup: null,
+      webMatMesh: null,
+      beltLines: [],
+      airParticles: null,
+      airPos: null,
+      airVel: null,
+      airCol: null,
+      filaments: [],
+      shotBeads: [],
+      latestRes: null,
+      clockTime: 0
+    };
+
+    function addCadEdges(mesh, colorHex = 0x334155, opacity = 0.45) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 25);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity })
+      );
+      mesh.add(line);
+      return line;
+    }
+
+    function createLogoTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#005ca9';
+      ctx.fillRect(0, 0, 512, 256);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, 6, 500, 244);
+      // Simple R-mark crest
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = '700 44px Inter, Arial, sans-serif';
+      ctx.fillText('R', 256, 72);
+      ctx.font = '700 66px Inter, Arial, sans-serif';
+      ctx.fillText('Reifenhäuser', 256, 152);
+      ctx.font = '600 28px Inter, Arial, sans-serif';
+      ctx.fillStyle = '#dbeafe';
+      ctx.fillText('ENKA TECNICA', 256, 206);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildAirFlangeCAD(flangeMat, darkBoreMat, boltMat) {
+      const g = new THREE.Group();
+      // Exact View K & Section L-L: OD 250mm (R=1.25), RF 188mm (R=0.94), Bore 131.7mm (R=0.6585), t=23mm (0.23)
+      const outerShape = new THREE.Shape();
+      outerShape.absarc(0, 0, 1.25, 0, Math.PI * 2, false);
+      const boreHole = new THREE.Path();
+      boreHole.absarc(0, 0, 0.6585, 0, Math.PI * 2, true);
+      outerShape.holes.push(boreHole);
+      const outerGeo = new THREE.ExtrudeGeometry(outerShape, { depth: 0.22, bevelEnabled: false, curveSegments: 32 });
+      const outerRing = new THREE.Mesh(outerGeo, flangeMat);
+      addCadEdges(outerRing, 0x475569, 0.5);
+      g.add(outerRing);
+
+      // Raised face ring (Ø188 mm, 3 mm proud)
+      const rfShape = new THREE.Shape();
+      rfShape.absarc(0, 0, 0.94, 0, Math.PI * 2, false);
+      rfShape.holes.push(boreHole);
+      const rfGeo = new THREE.ExtrudeGeometry(rfShape, { depth: 0.26, bevelEnabled: false, curveSegments: 32 });
+      const rfRing = new THREE.Mesh(rfGeo, flangeMat);
+      g.add(rfRing);
+
+      // Open-ended hollow DN125 air inlet pipe & bore sleeve (ID Ø131.7 mm, openEnded = true)
+      const hollowBoreMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a, roughness: 0.7, metalness: 0.35, side: THREE.DoubleSide
+      });
+      const boreSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.655, 0.655, 0.85, 28, 1, true), hollowBoreMat);
+      boreSleeve.rotation.x = Math.PI / 2;
+      boreSleeve.position.z = -0.15;
+      g.add(boreSleeve);
+
+      // External hollow hot-air supply stub collar protruding outward (+Z in local flange coords)
+      const stubOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.65, 28, 1, true), flangeMat);
+      stubOuter.rotation.x = Math.PI / 2;
+      stubOuter.position.z = 0.56;
+      g.add(stubOuter);
+      const stubInner = new THREE.Mesh(new THREE.CylinderGeometry(0.655, 0.655, 0.66, 28, 1, true), hollowBoreMat);
+      stubInner.rotation.x = Math.PI / 2;
+      stubInner.position.z = 0.56;
+      g.add(stubInner);
+      const stubLipShape = new THREE.Shape();
+      stubLipShape.absarc(0, 0, 0.76, 0, Math.PI * 2, false);
+      const stubLipHole = new THREE.Path();
+      stubLipHole.absarc(0, 0, 0.655, 0, Math.PI * 2, true);
+      stubLipShape.holes.push(stubLipHole);
+      const stubLip = new THREE.Mesh(new THREE.ExtrudeGeometry(stubLipShape, { depth: 0.05, bevelEnabled: false, curveSegments: 28 }), flangeMat);
+      stubLip.position.z = 0.86;
+      g.add(stubLip);
+
+      // (8x) M16x2 bolt holes on PCD Ø210 mm (R=1.05), starting at 22.5 deg (View K)
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI / 4) + (Math.PI / 8);
+        const bx = Math.cos(ang) * 1.05;
+        const by = Math.sin(ang) * 1.05;
+        const holeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.25, 10), boltMat);
+        holeMesh.rotation.x = Math.PI / 2;
+        holeMesh.position.set(bx, by, 0.12);
+        g.add(holeMesh);
+      }
+      return g;
+    }
+
+    function init3D() {
+      const container = document.getElementById('threeContainer');
+      if (!container || sim3d.initialized || typeof THREE === 'undefined') return;
+
+      try {
+        const W = Math.max(320, container.clientWidth);
+        const H = Math.max(320, container.clientHeight);
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.0075);
+
+        const camera = new THREE.PerspectiveCamera(36, W / H, 0.2, 220);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(W, H);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Balanced CAD Studio Lighting
+        scene.add(new THREE.AmbientLight(0xe2e8f0, 0.78));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        keyLight.position.set(24, 28, 22);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.70);
+        fillLight.position.set(-22, 10, 18);
+        scene.add(fillLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+        rimLight.position.set(0, 12, -24);
+        scene.add(rimLight);
+
+        // Brushed Stainless Steel & Machined Steel Materials
+        const shellMat = new THREE.MeshStandardMaterial({
+          color: 0xc8d1dc, metalness: 0.45, roughness: 0.34, transparent: true, opacity: 1.0
+        });
+        const flangeMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ec, metalness: 0.58, roughness: 0.24 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x8a97a6, metalness: 0.55, roughness: 0.32 });
+        const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.55, roughness: 0.38 });
+        const darkBoreMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.95 });
+        const boltMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+        const jboxMat = new THREE.MeshStandardMaterial({ color: 0xbec8d4, metalness: 0.38, roughness: 0.38 });
+        const warnMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+
+        // =====================================================================
+        // 1. Exact MB-Smart 2.1 Insulated Beam Housing (2306 x 930 x 436.5 mm)
+        // Profile from Drawing 4006654186_K (crop2):
+        //   Z: ±4.65 (930 mm), Y: 0.00 (die tip) to 4.365 (top deck)
+        //   Vertical sides: Y=4.365 down to Y=1.75; bottom chamfer to Z=±2.75, Y=0.0
+        // =====================================================================
+        const beamLen = 23.06; // 2306 mm exact
+        const bodyShape = new THREE.Shape();
+        bodyShape.moveTo(-4.65, 4.365);
+        bodyShape.lineTo( 4.65, 4.365);
+        bodyShape.lineTo( 4.65, 1.75);
+        bodyShape.lineTo( 2.75, 0.00);
+        bodyShape.lineTo(-2.75, 0.00);
+        bodyShape.lineTo(-4.65, 1.75);
+        bodyShape.closePath();
+
+        const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: beamLen, bevelEnabled: false });
+        bodyGeo.translate(0, 0, -beamLen / 2);
+        bodyGeo.rotateY(Math.PI / 2); // Along X: -11.53 to +11.53
+        const beamHousing = new THREE.Mesh(bodyGeo, shellMat);
+        const shellEdges = addCadEdges(beamHousing, 0x334155, 0.55);
+        scene.add(beamHousing);
+
+        // Segmented sheet-metal cladding seams, side handles & high-temp warning badges (crop3)
+        const seamMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+        const bayXs = [-7.6, -3.8, 0.0, 3.8, 7.6];
+        for (const bx of [-9.5, -5.7, -1.9, 1.9, 5.7, 9.5]) {
+          const seam = new THREE.Mesh(new THREE.BoxGeometry(0.03, 2.62, 9.32), seamMat);
+          seam.position.set(bx, 3.06, 0);
+          scene.add(seam);
+        }
+        for (const bx of bayXs) {
+          for (const sz of [-4.67, 4.67]) {
+            // Stainless side latches / pull handles matching official photo
+            const handle = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 0.12), flangeMat);
+            handle.position.set(bx, 3.45, sz);
+            scene.add(handle);
+            // Yellow triangular hot-surface warning decal (visible in crop3)
+            const warn = new THREE.Mesh(new THREE.CircleGeometry(0.32, 3), warnMat);
+            warn.position.set(bx, 2.45, sz + (sz > 0 ? 0.02 : -0.02));
+            if (sz < 0) warn.rotation.y = Math.PI;
+            warn.rotation.z = Math.PI / 6;
+            scene.add(warn);
+          }
+        }
+
+        // =====================================================================
+        // 2. Both End Plates (X = ±11.53): Twin Ø250 Air Flanges + Blue Logo
+        // Exact spacing 401 mm (Z = ±2.005), Center Y = 1.85
+        // =====================================================================
+        const logoTex = createLogoTexture();
+        const logoMat = new THREE.MeshStandardMaterial({ map: logoTex, roughness: 0.32, metalness: 0.12 });
+
+        for (const endSign of [1, -1]) {
+          const endX = endSign * (beamLen / 2);
+          // Reifenhäuser Enka Tecnica Blue Nameplate (upper center)
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.38, 2.75), logoMat);
+          plate.position.set(endX + endSign * 0.03, 3.56, 0);
+          scene.add(plate);
+
+          // Twin Air Inlet Flanges (401 mm spacing -> Z = ±2.005, Y = 1.85)
+          for (const fz of [-2.005, 2.005]) {
+            const flange = buildAirFlangeCAD(flangeMat, darkBoreMat, boltMat);
+            flange.position.set(endX, 1.85, fz);
+            flange.rotation.y = endSign > 0 ? Math.PI / 2 : -Math.PI / 2;
+            scene.add(flange);
+          }
+
+          // Bottom center die-tip end seal plate + central vertical slot notch
+          const sealPlate = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.92, 1.75), flangeMat);
+          sealPlate.position.set(endX + endSign * 0.04, 0.46, 0);
+          addCadEdges(sealPlate, 0x475569, 0.5);
+          scene.add(sealPlate);
+
+          const slotNotch = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.58, 0.34), darkBoreMat);
+          slotNotch.position.set(endX + endSign * 0.05, 0.29, 0);
+          scene.add(slotNotch);
+        }
+
+        // =====================================================================
+        // 3. Top Electrical Junction Boxes (Exact 148.5 mm height = 1.485 units)
+        // Positioned left & right of center feed column (crop2 & crop3)
+        // =====================================================================
+        const jboxCoords = [
+          [-7.2, 5.42, -2.55], [-7.2, 5.42, 2.55],
+          [ 7.2, 5.42, -2.55], [ 7.2, 5.42, 2.55]
+        ];
+        jboxCoords.forEach(([jx, jy, jz]) => {
+          const jb = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.485, 2.65), jboxMat);
+          jb.position.set(jx, jy, jz);
+          addCadEdges(jb, 0x475569, 0.5);
+          scene.add(jb);
+          // 4 short cylindrical standoff legs (31 mm)
+          for (const lx of [-3.1, 3.1]) {
+            for (const lz of [-1.0, 1.0]) {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.32, 8), darkSteelMat);
+              leg.position.set(jx + lx, 4.52, jz + lz);
+              scene.add(leg);
+            }
+          }
+        });
+
+        // =====================================================================
+        // 4. Central Melt Feed Column (440.6 mm) + Gear Pump GEV50K-1-101Z
+        // Exact heights: Top deck 4.365 -> Melt flange 8.771 -> Pump top 11.67
+        // =====================================================================
+        const colBase = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.15, 2.8), steelMat);
+        colBase.position.set(0, 4.94, 0);
+        addCadEdges(colBase, 0x334155, 0.5);
+        scene.add(colBase);
+
+        const feedCyl = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 3.25, 20), flangeMat);
+        feedCyl.position.set(0, 7.14, 0);
+        scene.add(feedCyl);
+
+        const topFlange = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 2.6), darkSteelMat);
+        topFlange.position.set(0, 8.77, 0);
+        addCadEdges(topFlange, 0x1e293b, 0.6);
+        scene.add(topFlange);
+
+        // (4x) M36 heavy vertical tie bolts around central melt column (crop2)
+        for (const bx of [-0.95, 0.95]) {
+          for (const bz of [-0.95, 0.95]) {
+            const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 3.9, 8), boltMat);
+            bolt.position.set(bx, 7.25, bz);
+            scene.add(bolt);
+          }
+        }
+
+        // Oerlikon Barmag GEV50K-1-101Z Gear Pump (184 x 284 x 126 mm, top at Y = 11.67)
+        const pumpGroup = new THREE.Group();
+        pumpGroup.position.set(0, 10.25, 0);
+        const pumpBody = new THREE.Mesh(new THREE.BoxGeometry(1.84, 2.55, 1.26), steelMat);
+        addCadEdges(pumpBody, 0x1e293b, 0.6);
+        pumpGroup.add(pumpBody);
+        // Side finned electric heating plates (Heizplatte 1 & 2)
+        for (const sx of [-1.04, 1.04]) {
+          for (let f = -4; f <= 4; f++) {
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.15, 0.08), flangeMat);
+            fin.position.set(sx, 0, f * 0.13);
+            pumpGroup.add(fin);
+          }
+        }
+        // Horizontal drive shaft (Ø28 h6)
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.65, 12), flangeMat);
+        shaft.rotation.z = Math.PI / 2;
+        shaft.position.set(1.65, 0.15, 0);
+        pumpGroup.add(shaft);
+        scene.add(pumpGroup);
+
+        // Twin 20 kN Vertical Suspension/Lifting Columns (exact 1200 mm spacing -> X = ±6.00)
+        for (const lx of [-6.00, 6.00]) {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 5.4, 12), darkSteelMat);
+          rod.position.set(lx, 7.06, 0);
+          scene.add(rod);
+          const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.7, 12), flangeMat);
+          collar.position.set(lx, 8.2, 0);
+          scene.add(collar);
+          const eye = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.09, 8, 16), flangeMat);
+          eye.position.set(lx, 10.05, 0);
+          scene.add(eye);
+        }
+
+        // =====================================================================
+        // 5. Internal Coat-Hanger Melt Manifold & Twin Air Plenums (X-Ray view)
+        // =====================================================================
+        const meltInnerMat = new THREE.MeshStandardMaterial({
+          color: 0xf97316, emissive: 0xc2410c, emissiveIntensity: 0.45, roughness: 0.3
+        });
+        const coatShape = new THREE.Shape();
+        coatShape.moveTo(-0.35, 4.35);
+        coatShape.lineTo( 0.35, 4.35);
+        coatShape.lineTo( 9.80, 1.35);
+        coatShape.lineTo( 9.80, 0.10);
+        coatShape.lineTo(-9.80, 0.10);
+        coatShape.lineTo(-9.80, 1.35);
+        coatShape.closePath();
+        const coatGeo = new THREE.ExtrudeGeometry(coatShape, { depth: 0.28, bevelEnabled: false });
+        coatGeo.translate(0, 0, -0.14);
+        scene.add(new THREE.Mesh(coatGeo, meltInnerMat));
+
+        const perfLen = 19.604;
+        // Open-ended twin internal hot-air distribution chambers (Manual p.6-7: 열풍 분산기) + downward knife feed ducts
+        const airTubeMat = new THREE.MeshStandardMaterial({
+          color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.28,
+          transparent: true, opacity: 0.18, roughness: 0.25, side: THREE.DoubleSide
+        });
+        const airDuctMat = new THREE.MeshStandardMaterial({
+          color: 0xdc2626, transparent: true, opacity: 0.12, roughness: 0.3, side: THREE.DoubleSide
+        });
+        for (const az of [-2.005, 2.005]) {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.655, 0.655, beamLen, 24, 1, true), airTubeMat);
+          tube.rotation.z = Math.PI / 2;
+          tube.position.set(0, 1.85, az);
+          scene.add(tube);
+
+          // Converging distributor chute feeding hot air from manifold (Z=±2.005, Y=1.85) to air knife slot (Z=±0.78, Y=0.15)
+          const chute = new THREE.Mesh(new THREE.BoxGeometry(perfLen, 1.65, 0.38), airDuctMat);
+          chute.position.set(0, 0.95, az * 0.68);
+          chute.rotation.x = az > 0 ? 0.52 : -0.52;
+          scene.add(chute);
+        }
+
+        // Internal Hot-Air Flow Particles (entering open DN125 side pipes -> distributing along plenums -> rushing down air knives)
+        const nIntAir = 360;
+        const intAirPos = new Float32Array(nIntAir * 3);
+        const intAirCol = new Float32Array(nIntAir * 3);
+        const intAirMeta = [];
+        for (let i = 0; i < nIntAir; i++) {
+          const endSign = i % 2 === 0 ? 1 : -1;
+          const sideSign = (i % 4 < 2) ? 1 : -1;
+          const phase = Math.random(); // 0..1 progress from side inlet -> plenum -> knife exit
+          const targetX = endSign * (Math.random() * 9.6);
+          const radialR = Math.random() * 0.42;
+          const radialAng = Math.random() * Math.PI * 2;
+          intAirMeta.push({ endSign, sideSign, phase, targetX, radialR, radialAng, speedMult: 0.8 + Math.random() * 0.45 });
+          intAirPos[i * 3 + 0] = endSign * 12.2;
+          intAirPos[i * 3 + 1] = 1.85;
+          intAirPos[i * 3 + 2] = sideSign * 2.005;
+          intAirCol[i * 3 + 0] = 1.0;
+          intAirCol[i * 3 + 1] = 0.16;
+          intAirCol[i * 3 + 2] = 0.14;
+        }
+        const intAirGeo = new THREE.BufferGeometry();
+        intAirGeo.setAttribute('position', new THREE.BufferAttribute(intAirPos, 3));
+        intAirGeo.setAttribute('color', new THREE.BufferAttribute(intAirCol, 3));
+        const intAirMat = new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, opacity: 0.88, depthWrite: false });
+        const intAirParticles = new THREE.Points(intAirGeo, intAirMat);
+        scene.add(intAirParticles);
+
+        // =====================================================================
+        // 6. Bottom Perforated Die Tip (1960.386 mm = 19.604 units) & Air Knives
+        // =====================================================================
+        // perfLen (19.604) declared above
+        const noseShape = new THREE.Shape();
+        noseShape.moveTo(-0.55, 0.55);
+        noseShape.lineTo( 0.55, 0.55);
+        noseShape.lineTo( 0.12, -0.05);
+        noseShape.lineTo(-0.12, -0.05);
+        noseShape.closePath();
+        const noseGeo = new THREE.ExtrudeGeometry(noseShape, { depth: perfLen, bevelEnabled: false });
+        noseGeo.translate(0, 0, -perfLen / 2);
+        noseGeo.rotateY(Math.PI / 2);
+        scene.add(new THREE.Mesh(noseGeo, flangeMat));
+
+        // Actual 2,470 Capillary Nozzles (Drawing 4006654186_K: 32 HPI, pitch 0.794 mm, Ø0.32 mm × 3.84 mm)
+        const capGeo = new THREE.CylinderGeometry(0.0016, 0.0016, 0.0384, 6);
+        const capMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+        const nozzleInstMesh = new THREE.InstancedMesh(capGeo, capMat, DIE.nHoles);
+        const dummy = new THREE.Object3D();
+        const pitchScene = DIE.pitchMm / 100.0; // 0.00794 units (1:100 mm scale)
+        const startX = -((DIE.nHoles - 1) * pitchScene) / 2.0;
+        for (let i = 0; i < DIE.nHoles; i++) {
+          dummy.position.set(startX + i * pitchScene, -0.055, 0);
+          dummy.updateMatrix();
+          nozzleInstMesh.setMatrixAt(i, dummy.matrix);
+        }
+        nozzleInstMesh.instanceMatrix.needsUpdate = true;
+        scene.add(nozzleInstMesh);
+
+        // Adjustable Air Knife A & B lips (Setback 1.2 vs 1.5 mm)
+        const knifeGeo = new THREE.BoxGeometry(perfLen, 0.34, 1.15);
+        const airKnifeL = new THREE.Mesh(knifeGeo, darkSteelMat);
+        airKnifeL.position.set(0, -0.04, -0.78);
+        scene.add(airKnifeL);
+
+        const airKnifeR = new THREE.Mesh(knifeGeo, darkSteelMat);
+        airKnifeR.position.set(0, -0.04,  0.78);
+        scene.add(airKnifeR);
+
+        // =====================================================================
+        // 7. High-Speed Hot Air Particles & 3D Whipping PP Filaments
+        // =====================================================================
+        const nAir = 360;
+        const airPos = new Float32Array(nAir * 3);
+        const airCol = new Float32Array(nAir * 3);
+        const airVel = [];
+        for (let i = 0; i < nAir; i++) {
+          const side = i % 2 === 0 ? 1 : -1;
+          airPos[i * 3 + 0] = (Math.random() - 0.5) * 19.0;
+          airPos[i * 3 + 1] = -0.1 - Math.random() * 8.0;
+          airPos[i * 3 + 2] = side * (0.25 + Math.random() * 1.8);
+          airVel.push({ side, phase: Math.random() * 6.28, speedMult: 0.75 + Math.random() * 0.5 });
+          airCol[i * 3 + 0] = 1.0;
+          airCol[i * 3 + 1] = 0.18;
+          airCol[i * 3 + 2] = 0.16;
+        }
+        const airGeo = new THREE.BufferGeometry();
+        airGeo.setAttribute('position', new THREE.BufferAttribute(airPos, 3));
+        airGeo.setAttribute('color', new THREE.BufferAttribute(airCol, 3));
+        const airMat = new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, opacity: 0.34, depthWrite: false });
+        const airParticles = new THREE.Points(airGeo, airMat);
+        airParticles.renderOrder = 1;
+        scene.add(airParticles);
+
+        // GPU GLSL Shader 3D Fiber Curtain: ALL 2,470 Filaments (1:1 from all 2,470 nozzles, zero CPU per-frame loop)
+        const nStrands = DIE.nHoles; // 2,470 individual filaments
+        const segs = 20;
+        const vertsPerStrand = (segs + 1) * 2;
+        const totalVerts = nStrands * vertsPerStrand;
+        const fPosArr = new Float32Array(totalVerts * 3);     // (xBase, u, side)
+        const fStrandArr = new Float32Array(totalVerts * 2);  // (phase, freq)
+        const fIndices = new Uint32Array(nStrands * segs * 6);
+        let idxPtr = 0;
+        for (let f = 0; f < nStrands; f++) {
+          const xBase = startX + f * pitchScene;
+          // Deterministic per-nozzle pseudo-random phase & frequency for natural whipping
+          const hash1 = Math.sin(f * 12.9898 + 78.233) * 43758.5453;
+          const phase = (hash1 - Math.floor(hash1)) * Math.PI * 2.0;
+          const hash2 = Math.sin(f * 93.9898 + 19.191) * 24634.6345;
+          const freq = 0.86 + (hash2 - Math.floor(hash2)) * 0.34;
+          const vOffset = f * vertsPerStrand;
+          for (let sIdx = 0; sIdx <= segs; sIdx++) {
+            const u = sIdx / segs;
+            const vi = vOffset + sIdx * 2;
+            // Left edge (-1)
+            fPosArr[vi * 3 + 0] = xBase;
+            fPosArr[vi * 3 + 1] = u;
+            fPosArr[vi * 3 + 2] = -1.0;
+            fStrandArr[vi * 2 + 0] = phase;
+            fStrandArr[vi * 2 + 1] = freq;
+            // Right edge (+1)
+            fPosArr[(vi + 1) * 3 + 0] = xBase;
+            fPosArr[(vi + 1) * 3 + 1] = u;
+            fPosArr[(vi + 1) * 3 + 2] = 1.0;
+            fStrandArr[(vi + 1) * 2 + 0] = phase;
+            fStrandArr[(vi + 1) * 2 + 1] = freq;
+          }
+          for (let sIdx = 0; sIdx < segs; sIdx++) {
+            const a = vOffset + sIdx * 2;
+            const b = a + 1;
+            const c = a + 2;
+            const d = a + 3;
+            fIndices[idxPtr++] = a;
+            fIndices[idxPtr++] = b;
+            fIndices[idxPtr++] = c;
+            fIndices[idxPtr++] = b;
+            fIndices[idxPtr++] = d;
+            fIndices[idxPtr++] = c;
+          }
+        }
+        const fiberCurtainGeo = new THREE.BufferGeometry();
+        fiberCurtainGeo.setAttribute('position', new THREE.BufferAttribute(fPosArr, 3));
+        fiberCurtainGeo.setAttribute('aStrand', new THREE.BufferAttribute(fStrandArr, 2));
+        fiberCurtainGeo.setIndex(new THREE.BufferAttribute(fIndices, 1));
+        const fiberUniforms = {
+          uTime:       { value: 0.0 },
+          uDropSpan:   { value: 4.5 },
+          uWhipAmp:    { value: 1.4 },
+          uVNorm:      { value: 1.0 },
+          uTipHalfW:   { value: 0.0018 },
+          uFiberHalfW: { value: 0.0012 },
+          uOpacity:    { value: 0.58 },
+          uMinPxHalfW: { value: 0.48 },
+          uViewportW:  { value: 960.0 }
+        };
+        const fiberCurtainMat = new THREE.ShaderMaterial({
+          uniforms: fiberUniforms,
+          vertexShader: `
+            attribute vec2 aStrand;
+            uniform float uTime;
+            uniform float uDropSpan;
+            uniform float uWhipAmp;
+            uniform float uVNorm;
+            uniform float uTipHalfW;
+            uniform float uFiberHalfW;
+            uniform float uMinPxHalfW;
+            uniform float uViewportW;
+            varying float vU;
+            varying float vSide;
+            void main() {
+              float xBase = position.x;
+              float u = position.y;
+              float side = position.z;
+              float phase = aStrand.x;
+              float freq = aStrand.y;
+              float y = -0.055 - u * uDropSpan;
+              float env = u * u * uWhipAmp;
+              float waveZ = sin(u * 16.0 - uTime * (36.0 * uVNorm * freq) + phase) * env;
+              float waveX = cos(u * 12.0 - uTime * (30.0 * uVNorm * freq) + phase) * env * 0.32;
+              float ratio = max(0.0005, uFiberHalfW / max(0.0001, uTipHalfW));
+              float hw = uTipHalfW * pow(ratio, pow(max(0.0001, u), 0.42));
+              vec3 center = vec3(xBase + waveX, y, waveZ);
+              vec4 mvPos = modelViewMatrix * vec4(center, 1.0);
+              vec4 clipCenter = projectionMatrix * mvPos;
+              vec4 mvEdge = mvPos;
+              mvEdge.x += hw;
+              vec4 clipEdge = projectionMatrix * mvEdge;
+              float physClipHW = abs(clipEdge.x - clipCenter.x);
+              float minClipHW = (uMinPxHalfW * 2.0 / max(1.0, uViewportW)) * abs(clipCenter.w);
+              clipCenter.x += side * max(physClipHW, minClipHW);
+              vU = u;
+              vSide = side;
+              gl_Position = clipCenter;
+            }
+          `,
+          fragmentShader: `
+            varying float vU;
+            varying float vSide;
+            uniform float uOpacity;
+            void main() {
+              gl_FragColor = vec4(1.0, 1.0, 1.0, uOpacity);
+            }
+          `,
+          side: THREE.DoubleSide,
+          transparent: true,
+          depthWrite: false
+        });
+        const fiberCurtainMesh = new THREE.Mesh(fiberCurtainGeo, fiberCurtainMat);
+        fiberCurtainMesh.frustumCulled = false;
+        fiberCurtainMesh.renderOrder = 2;
+        scene.add(fiberCurtainMesh);
+        const filaments = [];
+
+        // 3D Shot Droplets (visible when shotScore >= 2)
+        const shotBeads = [];
+        const shotGeo = new THREE.SphereGeometry(0.045, 8, 8);
+        const shotMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.25, roughness: 0.35, transparent: true, opacity: 0.85 });
+        for (let b = 0; b < 16; b++) {
+          const bead = new THREE.Mesh(shotGeo, shotMat);
+          bead.visible = false;
+          scene.add(bead);
+          shotBeads.push({ mesh: bead, x: (Math.random() - 0.5) * 18.0, y: -0.2 - Math.random() * 6.0, z: (Math.random() - 0.5) * 0.7, speed: 5.5 + Math.random() * 3.0 });
+        }
+
+        // =====================================================================
+        // 8. Collector Conveyor Belt & Accumulated PP Microfiber Web
+        // =====================================================================
+        const collectorGroup = new THREE.Group();
+        const beltMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(24.0, 0.55, 16.0),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.85 })
+        );
+        beltMesh.position.y = -0.32;
+        addCadEdges(beltMesh, 0x334155, 0.5);
+        collectorGroup.add(beltMesh);
+
+        const beltLines = [];
+        const lineMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+        for (let k = -5; k <= 5; k++) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(23.6, 0.03, 0.10), lineMat);
+          bar.position.set(0, -0.02, k * 1.45);
+          collectorGroup.add(bar);
+          beltLines.push(bar);
+        }
+
+        const webMatMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(19.6, 0.24, 14.5),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.28, roughness: 0.85, metalness: 0.0, transparent: true, opacity: 0.96 })
+        );
+        webMatMesh.position.set(0, 0.14, 0.4);
+        collectorGroup.add(webMatMesh);
+        scene.add(collectorGroup);
+
+        sim3d = Object.assign(sim3d, {
+          initialized: true, scene, camera, renderer, shellMat, shellEdges,
+          airKnifeL, airKnifeR, collectorGroup, webMatMesh, beltLines,
+          airParticles, airPos, airVel, airCol, intAirParticles, intAirPos, intAirCol, intAirMeta, intAirMat, filaments, fiberCurtainMesh, fiberUniforms, nozzleInstMesh, shotBeads
+        });
+
+        // Mouse & Touch Orbit Controls
+        const dom = renderer.domElement;
+        dom.addEventListener('pointerdown', e => {
+          sim3d.dragging = true;
+          sim3d.lastX = e.clientX;
+          sim3d.lastY = e.clientY;
+        });
+        window.addEventListener('pointerup', () => { sim3d.dragging = false; });
+        window.addEventListener('pointermove', e => {
+          if (!sim3d.dragging) return;
+          const dx = e.clientX - sim3d.lastX;
+          const dy = e.clientY - sim3d.lastY;
+          sim3d.lastX = e.clientX;
+          sim3d.lastY = e.clientY;
+          sim3d.theta -= dx * 0.008;
+          sim3d.phi = Math.max(0.25, Math.min(2.35, sim3d.phi - dy * 0.008));
+        });
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          sim3d.radius = Math.max(0.45, Math.min(62.0, sim3d.radius + e.deltaY * (sim3d.radius < 4 ? 0.004 : 0.022)));
+        }, { passive: false });
+
+        if (sim3d.rafId) cancelAnimationFrame(sim3d.rafId);
+        animate3D();
+      } catch (err) {
+        console.error('3D init error:', err);
+        container.innerHTML = '<div class="flex h-full items-center justify-center p-6 text-center text-xs text-slate-300">브라우저에서 WebGL 3D 가속을 사용할 수 없습니다. 2번 가상 SEM 탭 및 3번 2D 유동장 탭을 이용해 주세요.</div>';
+      }
+    }
+
+    function resize3D() {
+      if (!sim3d.initialized) { init3D(); return; }
+      const container = document.getElementById('threeContainer');
+      if (!container || container.clientWidth < 10) return;
+      sim3d.camera.aspect = container.clientWidth / container.clientHeight;
+      sim3d.camera.updateProjectionMatrix();
+      sim3d.renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function update3DParams(res) {
+      sim3d.latestRes = res;
+      const hudAir = document.getElementById('hud3dAir');
+      if (hudAir) {
+        hudAir.textContent = `${Math.round(res.vAir)} m/s (M ${res.Mexit.toFixed(2)})`;
+        document.getElementById('hud3dFiber').textContent = `${res.dF.toFixed(2)} μm (${sim3d.trueFiberScale ? '1:1 실치수' : '실섬도 비례'})`;
+        document.getElementById('hud3dDcd').textContent = `${state.dcd} mm`;
+        document.getElementById('hud3dSetback').textContent = `${state.setback.toFixed(1)} mm`;
+      }
+      if (!sim3d.initialized) return;
+
+      // X-Ray transparency for external insulated cladding
+      sim3d.shellMat.opacity = sim3d.xray ? 0.22 : 1.0;
+      sim3d.shellMat.depthWrite = !sim3d.xray;
+
+      // Physically shift Air Knives for Setback 1.2 vs 1.5
+      const zPos = state.setback <= 1.25 ? 0.74 : 0.88;
+      const yPos = state.setback <= 1.25 ? -0.04 : -0.14;
+      sim3d.airKnifeL.position.set(0, yPos, -zPos);
+      sim3d.airKnifeR.position.set(0, yPos,  zPos);
+
+      // Move collector belt vertically using visual DCD scale (150mm -> -4.5, 450mm -> -10.5)
+      const beltY = -(2.2 + ((state.dcd - 50) / 750) * 9.8);
+      sim3d.collectorGroup.position.y = beltY;
+
+      const matScaleY = Math.max(0.5, Math.min(5.5, 0.72 + Math.pow(state.gsm / 25.0, 0.48) * 0.72 * Math.pow(0.115 / Math.max(0.05, res.solidity), 0.35)));
+      sim3d.webMatMesh.scale.y = matScaleY;
+      sim3d.webMatMesh.position.y = 0.02 + 0.12 * matScaleY;
+      sim3d.webMatMesh.material.opacity = Math.min(0.98, 0.78 + res.solidity * 1.4);
+    }
+
+    function animate3D() {
+      sim3d.rafId = requestAnimationFrame(animate3D);
+      if (!sim3d.initialized || state.activeTab !== '3d') return;
+
+      const res = sim3d.latestRes || solveModel();
+      const dt = 0.016;
+      if (sim3d.playing) {
+        sim3d.clockTime += dt;
+        if (sim3d.autoRotate && !sim3d.dragging) {
+          sim3d.theta += 0.0035;
+        }
+      }
+
+      const t = sim3d.clockTime;
+      const beltY = sim3d.collectorGroup.position.y;
+      const dropSpan = Math.max(3.5, -0.06 - beltY);
+      const vNorm = Math.max(0.25, res.vAir / 300.0);
+      const tempNorm = Math.max(0, Math.min(1, (state.tAir - 180) / 200));
+
+      if (sim3d.playing) {
+        // Animate internal hot-air flow (open DN125 side inlets -> twin manifolds -> converging air knives)
+        if (sim3d.intAirParticles) {
+          const ip = sim3d.intAirPos;
+          const ic = sim3d.intAirCol;
+          const im = sim3d.intAirMeta;
+          sim3d.intAirMat.opacity = sim3d.xray ? 0.62 : 0.32;
+          sim3d.intAirMat.size = sim3d.xray ? 0.17 : 0.12;
+          for (let i = 0; i < im.length; i++) {
+            const m = im[i];
+            m.phase += dt * (0.65 + 0.95 * vNorm) * m.speedMult;
+            if (m.phase >= 1.0) {
+              m.phase -= 1.0;
+              m.targetX = m.endSign * (Math.random() * 9.6);
+            }
+            const idx = i * 3;
+            const zMan = m.sideSign * 2.005;
+            const zKnife = m.sideSign * (state.setback <= 1.25 ? 0.45 : 0.62);
+            let x, y, z;
+            if (m.phase < 0.62) {
+              // Phase 1: enter open DN125 pipe (X = ±12.8) and travel along internal plenum toward targetX
+              const u = m.phase / 0.62;
+              x = m.endSign * 12.8 + (m.targetX - m.endSign * 12.8) * u;
+              y = 1.85 + Math.sin(m.radialAng + u * 6.0) * m.radialR;
+              z = zMan + Math.cos(m.radialAng + u * 6.0) * m.radialR;
+            } else {
+              // Phase 2: turn downward through distributor baffle into converging air knife slot
+              const u = (m.phase - 0.62) / 0.38;
+              x = m.targetX;
+              y = 1.85 - u * 1.90;
+              z = zMan + (zKnife - zMan) * u;
+            }
+            ip[idx + 0] = x;
+            ip[idx + 1] = y;
+            ip[idx + 2] = z;
+            // Hot-air thermal color: vivid red (deeper crimson at higher T_air)
+            ic[idx + 0] = 0.96 + 0.04 * tempNorm;
+            ic[idx + 1] = 0.22 - 0.12 * tempNorm;
+            ic[idx + 2] = 0.18 - 0.10 * tempNorm;
+          }
+          sim3d.intAirParticles.geometry.attributes.position.needsUpdate = true;
+          sim3d.intAirParticles.geometry.attributes.color.needsUpdate = true;
+        }
+
+        const pos = sim3d.airPos;
+        const col = sim3d.airCol;
+        const nAir = sim3d.airVel.length;
+        for (let i = 0; i < nAir; i++) {
+          const info = sim3d.airVel[i];
+          const idx = i * 3;
+          let y = pos[idx + 1] - (28.0 * vNorm * info.speedMult) * dt;
+          if (y < beltY + 0.15) {
+            y = -0.06;
+            pos[idx + 0] = (Math.random() - 0.5) * 19.2;
+            pos[idx + 2] = info.side * (state.setback <= 1.25 ? 0.30 : 0.44);
+          } else {
+            const frac = (-0.06 - y) / dropSpan;
+            if (frac < 0.15) {
+              pos[idx + 2] *= 0.88;
+            } else {
+              pos[idx + 2] += Math.sin(t * 7 + info.phase) * 0.05 * vNorm + (Math.random() - 0.5) * 0.09 * frac;
+            }
+          }
+          pos[idx + 1] = y;
+          const speedColor = Math.max(0, 1.0 - ((-0.06 - y) / dropSpan) * 0.85);
+          col[idx + 0] = 0.92 + 0.08 * speedColor;
+          col[idx + 1] = 0.10 + 0.24 * (1.0 - speedColor);
+          col[idx + 2] = 0.10 + 0.20 * (1.0 - speedColor);
+        }
+        sim3d.airParticles.geometry.attributes.position.needsUpdate = true;
+        sim3d.airParticles.geometry.attributes.color.needsUpdate = true;
+
+        // O(1) GPU Shader Uniform Update for all 2,470 filaments
+        if (sim3d.fiberUniforms) {
+          const u = sim3d.fiberUniforms;
+          const whipAmp = (0.48 + 1.55 * res.Mexit) * (state.setback <= 1.25 ? 1.08 : 0.92);
+          const capHalfW = 0.0016; // Ø0.32 mm capillary half-width in 1:100 mm units
+          const fiberHalfW = sim3d.trueFiberScale
+            ? Math.max(0.000004, (res.dF * 0.5) / 100000.0)
+            : Math.max(0.0045, Math.min(0.012, res.dF * 0.0024));
+          const tipHalfW = sim3d.trueFiberScale ? capHalfW : Math.max(capHalfW * 2.2, fiberHalfW * 1.45);
+          u.uTime.value = t;
+          u.uDropSpan.value = Math.max(1.5, dropSpan - 0.15);
+          u.uWhipAmp.value = whipAmp;
+          u.uVNorm.value = vNorm;
+          u.uTipHalfW.value = tipHalfW;
+          u.uFiberHalfW.value = fiberHalfW;
+          u.uMinPxHalfW.value = sim3d.trueFiberScale ? 0.50 : 0.65;
+          u.uViewportW.value = Math.max(320, (sim3d.renderer ? sim3d.renderer.domElement.width : 960));
+          u.uOpacity.value = sim3d.trueFiberScale ? 0.34 : 0.60;
+        }
+
+        const showShots = res.shotScore >= 2;
+        const activeCount = res.shotScore >= 3 ? 8 : 4;
+        for (let b = 0; b < sim3d.shotBeads.length; b++) {
+          const sb = sim3d.shotBeads[b];
+          sb.mesh.visible = showShots && b < activeCount;
+          if (sb.mesh.visible) {
+            sb.y -= sb.speed * dt;
+            if (sb.y < beltY + 0.2) {
+              sb.y = -0.1;
+              sb.x = (Math.random() - 0.5) * 18.5;
+              sb.z = (Math.random() - 0.5) * 0.5;
+            }
+            sb.mesh.position.set(sb.x, sb.y, sb.z);
+          }
+        }
+
+        const beltSpeed = Math.max(0.6, Math.min(7.5, res.lineSpeedMMin * 0.12));
+        for (let k = 0; k < sim3d.beltLines.length; k++) {
+          const bar = sim3d.beltLines[k];
+          bar.position.z += beltSpeed * dt;
+          if (bar.position.z > 7.6) bar.position.z -= 15.2;
+        }
+      }
+
+      sim3d.camera.position.x = sim3d.radius * Math.sin(sim3d.phi) * Math.sin(sim3d.theta);
+      sim3d.camera.position.y = sim3d.targetY + sim3d.radius * Math.cos(sim3d.phi);
+      sim3d.camera.position.z = sim3d.radius * Math.sin(sim3d.phi) * Math.cos(sim3d.theta);
+      sim3d.camera.lookAt(0, sim3d.targetY, 0);
+
+      sim3d.renderer.render(sim3d.scene, sim3d.camera);
+    }
+
+    // =========================================================================
+    // Master UI Render
+    // =========================================================================
+    function renderAll() {
+      const res = solveModel();
+
+      // Sync all sliders & numeric stepper inputs
+      Object.keys(CTRL_META).forEach(k => {
+        const m = CTRL_META[k];
+        const sEl = document.getElementById(m.slider);
+        const nEl = document.getElementById(m.num);
+        if (sEl) sEl.value = state[k];
+        if (nEl && document.activeElement !== nEl) {
+          nEl.value = m.decimals > 0 ? Number(state[k]).toFixed(m.decimals) : Math.round(state[k]);
+        }
+      });
+      document.getElementById('valLineSpeed').textContent = res.lineSpeedMMin.toFixed(1);
+      document.getElementById('btnDelCustomResin').classList.toggle('hidden', BUILTIN_RESIN_KEYS.has(state.resinKey));
+
+      // Setback toggle styles
+      const b12 = document.getElementById('btnSetback12');
+      const b15 = document.getElementById('btnSetback15');
+      if (state.setback <= 1.25) {
+        b12.className = 'rounded-lg border-2 border-sky-600 bg-sky-50 px-2.5 py-2 text-left transition';
+        b15.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:bg-slate-50 transition';
+      } else {
+        b15.className = 'rounded-lg border-2 border-sky-600 bg-sky-50 px-2.5 py-2 text-left transition';
+        b12.className = 'rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:bg-slate-50 transition';
+      }
+
+      // KPIs
+      document.getElementById('kpiDf').textContent = res.dF.toFixed(2);
+      document.getElementById('kpiDtex').textContent = `${res.dtex.toFixed(3)} dtex`;
+      document.getElementById('kpiDenier').textContent = res.denier.toFixed(3);
+      const badgeGrade = document.getElementById('badgeGrade');
+      if (res.dF <= 1.3) {
+        badgeGrade.textContent = '초미세 / HEPA급';
+        badgeGrade.className = 'rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700';
+      } else if (res.dF <= 2.4) {
+        badgeGrade.textContent = 'N95 / KF94급';
+        badgeGrade.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700';
+      } else if (res.dF <= 4.5) {
+        badgeGrade.textContent = '위생재 / 미디엄 필터';
+        badgeGrade.className = 'rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700';
+      } else {
+        badgeGrade.textContent = '조대 섬유 / 프리필터';
+        badgeGrade.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700';
+      }
+
+      document.getElementById('kpiCv').textContent = res.cvPct.toFixed(1);
+      document.getElementById('kpiD10').textContent = res.d10.toFixed(2);
+      document.getElementById('kpiD50').textContent = res.d50.toFixed(2);
+      document.getElementById('kpiD90').textContent = res.d90.toFixed(2);
+      const badgeCv = document.getElementById('badgeCv');
+      if (res.cvPct <= 26) {
+        badgeCv.textContent = '매우 균일';
+        badgeCv.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700';
+      } else if (res.cvPct <= 34) {
+        badgeCv.textContent = '양호';
+        badgeCv.className = 'rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700';
+      } else {
+        badgeCv.textContent = '편차 주의';
+        badgeCv.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700';
+      }
+
+      document.getElementById('kpiPore').textContent = res.dPore.toFixed(1);
+      document.getElementById('kpiBubble').textContent = `${res.dBubble.toFixed(1)} μm`;
+      document.getElementById('kpiPerm').textContent = Math.round(res.airPerm);
+      document.getElementById('badgeSolidity').textContent = `충진율 ${(res.solidity * 100).toFixed(1)}%`;
+
+      document.getElementById('kpiDp').textContent = res.dpTipBar.toFixed(1);
+      const dpPsiEl = document.getElementById('kpiDpPsi');
+      if (dpPsiEl) dpPsiEl.textContent = `(${Math.round(res.dpTipBar * 14.5038)} psi)`;
+      document.getElementById('kpiMdot').textContent = `${res.mDotKgH.toFixed(1)} kg/h`;
+      document.getElementById('kpiQhole').textContent = res.qHoleGMin.toFixed(3);
+      const gaugeEl = document.getElementById('valPairGauge');
+      if (gaugeEl) {
+        const pGaugeBar = Math.max(0, state.pAir - 1.01325);
+        gaugeEl.textContent = `게이지: ${(pGaugeBar * 14.5038).toFixed(2)} psi · ${(pGaugeBar * 100).toFixed(1)} kPa`;
+      }
+
+      const kpiAirVel = document.getElementById('kpiAirVel');
+      if (kpiAirVel) {
+        kpiAirVel.textContent = Math.round(res.vAir);
+        document.getElementById('kpiAirFlow').textContent = `${(res.airVolPlenumM3h / 60).toFixed(1)} m³/min (${Math.round(res.airVolPlenumM3h).toLocaleString()} m³/h)`;
+        document.getElementById('kpiAirMass').textContent = res.mAirKgS.toFixed(2);
+        const badgeMach = document.getElementById('badgeAirMach');
+        if (res.Mexit >= 0.98) {
+          badgeMach.textContent = `Mach ${res.Mexit.toFixed(2)} (음속포화)`;
+          badgeMach.className = 'shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800';
+        } else {
+          badgeMach.textContent = `Mach ${res.Mexit.toFixed(2)}`;
+          badgeMach.className = 'shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-700';
+        }
+      }
+
+      const badgeP = document.getElementById('badgePressure');
+      const diagP = document.getElementById('diagPressure');
+      if (res.dpTipBar > DIE.shutdownTipBar) {
+        badgeP.textContent = '위험 (>30 bar 종료)';
+        badgeP.className = 'rounded-full bg-rose-200 px-2 py-0.5 text-xs font-bold text-rose-900';
+        diagP.textContent = `위험·종료 (${res.dpTipBar.toFixed(1)} bar > 30 bar)`;
+        diagP.className = 'font-bold text-rose-700';
+      } else if (res.dpTipBar > DIE.maxTipBar) {
+        badgeP.textContent = '경고 (20~30 bar)';
+        badgeP.className = 'rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-800';
+        diagP.textContent = `경고 (${res.dpTipBar.toFixed(1)} bar)`;
+        diagP.className = 'font-semibold text-orange-700';
+      } else if (res.dpTipBar > 16.0) {
+        badgeP.textContent = '주의 (16~20 bar)';
+        badgeP.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700';
+        diagP.textContent = `주의 (${res.dpTipBar.toFixed(1)} bar)`;
+        diagP.className = 'font-semibold text-amber-600';
+      } else {
+        badgeP.textContent = '정상 (0~16 bar)';
+        badgeP.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700';
+        diagP.textContent = `정상 (${res.dpTipBar.toFixed(1)} bar)`;
+        diagP.className = 'font-semibold text-emerald-700';
+      }
+
+      const diagM = document.getElementById('diagManualLimit');
+      if (diagM) {
+        const flags = [];
+        if (state.tMelt < DIE.minStartTempC) flags.push('시작온도<145°C');
+        if (state.tMelt > DIE.maxManualTempC) flags.push(`용융>${DIE.maxManualTempC}°C`);
+        if (state.tAir > DIE.maxManualTempC) flags.push(`열풍>${DIE.maxManualTempC}°C`);
+        if (state.pAir > DIE.maxManualAirBar) flags.push(`에어압>${DIE.maxManualAirBar}bar`);
+        if (flags.length > 0) {
+          diagM.textContent = `확장 영역 (${flags.join(', ')})`;
+          diagM.className = 'font-semibold text-amber-600';
+        } else {
+          diagM.textContent = '매뉴얼 권장 범위 내';
+          diagM.className = 'font-semibold text-emerald-700';
+        }
+      }
+
+      const setRisk = (id, score) => {
+        const el = document.getElementById(id);
+        if (score >= 2) {
+          el.textContent = '높음 (조건 조정 권장)';
+          el.className = 'font-semibold text-rose-600';
+        } else if (score === 1) {
+          el.textContent = '보통 (모니터링)';
+          el.className = 'font-semibold text-amber-600';
+        } else {
+          el.textContent = '낮음 (안정)';
+          el.className = 'font-semibold text-emerald-700';
+        }
+      };
+      setRisk('diagShot', res.shotScore);
+      setRisk('diagFly', res.flyScore);
+      setRisk('diagRoping', res.ropingScore);
+
+      // CFD & Table details
+      document.getElementById('cfdSetbackLabel').textContent = state.setback.toFixed(1);
+      document.getElementById('cfdVair').textContent = Math.round(res.vAir);
+      document.getElementById('cfdMach').textContent = res.Mexit.toFixed(2);
+      document.getElementById('cfdAirVol').textContent = Math.round(res.airVolPlenumM3h);
+      document.getElementById('tblRho').textContent = `${res.r.rhoMelt} kg/m³`;
+      document.getElementById('tblQvol').textContent = `${res.qTotalCm3s.toFixed(2)} cm³/s`;
+      document.getElementById('tblGamma').textContent = `${Math.round(res.gammaW).toLocaleString()} s⁻¹`;
+      document.getElementById('tblEta').textContent = `${res.etaW.toFixed(2)} Pa·s (η₀ = ${res.eta0.toFixed(1)})`;
+      document.getElementById('tblDarcy').textContent = `${res.dDarcy.toExponential(2)} 1/m²`;
+
+      update3DParams(res);
+      drawSemCanvas(res);
+      drawCfdCanvas(res);
+      updateCharts(res);
+      updateOpenfoamSnippets(res);
+    }
+
+    // =========================================================================
+    // Presets, Tabs, Copy Helpers & Event Wiring
+    // =========================================================================
+    function applyPreset(cfg, btnId) {
+      if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+      Object.assign(state, cfg);
+      document.getElementById('resinSelect').value = state.resinKey;
+      document.getElementById('sTmelt').value = state.tMelt;
+      document.getElementById('sTair').value = state.tAir;
+      document.getElementById('sPair').value = state.pAir;
+      document.getElementById('sRpm').value = state.rpm;
+      document.getElementById('sEff').value = state.eff;
+      document.getElementById('sDcd').value = state.dcd;
+      document.getElementById('sGsm').value = state.gsm;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btnId) document.getElementById(btnId).classList.add('active');
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} 복사 완료`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`${label} 복사 완료`); } catch (e) { showToast('복사에 실패했습니다.'); }
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const panels = { '3d': 'panel3d', visual: 'panelVisual', cfd: 'panelCfd', openfoam: 'panelOpenfoam', manual: 'panelManual' };
+      const btns = { '3d': 'tab3d', visual: 'tabVisual', cfd: 'tabCfd', openfoam: 'tabOpenfoam', manual: 'tabManual' };
+      Object.keys(panels).forEach(k => {
+        document.getElementById(panels[k]).classList.toggle('hidden', k !== tab);
+        document.getElementById(btns[k]).classList.toggle('active', k === tab);
+      });
+      if (tab === '3d' && typeof resize3D === 'function') {
+        setTimeout(resize3D, 30);
+      }
+      renderAll();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserStorage();
+      refreshResinSelect();
+      renderCustomCondsUI();
+      renderCustomPresetsUI();
+
+      // Sliders, Number Inputs & Up/Down Arrow Stepper Buttons
+      document.getElementById('resinSelect').addEventListener('change', e => {
+        state.resinKey = e.target.value;
+        const selR = RESINS[state.resinKey];
+        const isPet = state.resinKey.toLowerCase().startsWith('pet') || (selR && /pet/i.test(selR.name || ''));
+        if (isPet) {
+          state.tMelt = 300;
+          state.tAir = 300;
+          document.getElementById('sTmelt').value = 300;
+          document.getElementById('sTair').value = 300;
+          showToast('PET 수지 선택 — 기본 온도 300°C (용융·열풍) 적용');
+        }
+        renderAll();
+      });
+
+      Object.keys(CTRL_META).forEach(k => {
+        const m = CTRL_META[k];
+        document.getElementById(m.slider).addEventListener('input', e => {
+          state[k] = Number(e.target.value);
+          renderAll();
+        });
+        document.getElementById(m.num).addEventListener('input', e => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v)) {
+            state[k] = Math.max(m.min, Math.min(m.max, v));
+            renderAll();
+          }
+        });
+        document.getElementById(m.num).addEventListener('blur', () => renderAll());
+      });
+
+      document.querySelectorAll('[data-step-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-step-key');
+          const dir = Number(btn.getAttribute('data-step-dir'));
+          const m = CTRL_META[k];
+          const next = Math.max(m.min, Math.min(m.max, Number((state[k] + dir * m.step).toFixed(4))));
+          state[k] = next;
+          renderAll();
+        });
+      });
+
+      // Custom Resin Add / Delete
+      document.getElementById('btnToggleAddResin').addEventListener('click', () => {
+        document.getElementById('panelAddResin').classList.toggle('hidden');
+      });
+      document.getElementById('btnCloseAddResin').addEventListener('click', () => {
+        document.getElementById('panelAddResin').classList.add('hidden');
+      });
+      document.getElementById('btnSaveCustomResin').addEventListener('click', () => {
+        const name = document.getElementById('newResinName').value.trim();
+        const eta0Ref = parseFloat(document.getElementById('newResinEta0').value);
+        const tRef = parseFloat(document.getElementById('newResinTref').value);
+        const nVal = parseFloat(document.getElementById('newResinN').value);
+        const eaKj = parseFloat(document.getElementById('newResinEa').value);
+        const rhoMelt = parseFloat(document.getElementById('newResinRhoMelt').value);
+        const rhoSolid = parseFloat(document.getElementById('newResinRhoSolid').value);
+        if (!name || isNaN(eta0Ref) || eta0Ref <= 0 || isNaN(rhoMelt) || rhoMelt <= 0) {
+          showToast('수지명과 유효한 점도·밀도 값을 입력해 주세요.');
+          return;
+        }
+        const key = 'custom_' + Date.now();
+        RESINS[key] = {
+          name,
+          mfi: 0,
+          eta0Ref,
+          tRef: isNaN(tRef) ? 260 : tRef,
+          lamRef: 0.0025,
+          n: isNaN(nVal) ? 0.68 : Math.max(0.2, Math.min(1.0, nVal)),
+          Ea: (isNaN(eaKj) ? 45 : eaKj) * 1000,
+          rhoMelt,
+          rhoSolid: isNaN(rhoSolid) ? rhoMelt * 1.2 : rhoSolid
+        };
+        state.resinKey = key;
+        saveUserStorage();
+        refreshResinSelect();
+        document.getElementById('newResinName').value = '';
+        document.getElementById('panelAddResin').classList.add('hidden');
+        showToast(`수지 '${name}' 등록 및 적용 완료`);
+        renderAll();
+      });
+      document.getElementById('btnDelCustomResin').addEventListener('click', () => {
+        if (BUILTIN_RESIN_KEYS.has(state.resinKey)) return;
+        const delName = RESINS[state.resinKey].name;
+        delete RESINS[state.resinKey];
+        state.resinKey = 'pp1200';
+        saveUserStorage();
+        refreshResinSelect();
+        showToast(`사용자 수지 '${delName}' 삭제 완료`);
+        renderAll();
+      });
+
+      // Custom Process Variables Add / Step / Delete
+      document.getElementById('btnToggleAddCond').addEventListener('click', () => {
+        document.getElementById('panelAddCond').classList.toggle('hidden');
+      });
+      document.getElementById('btnCloseAddCond').addEventListener('click', () => {
+        document.getElementById('panelAddCond').classList.add('hidden');
+      });
+      document.getElementById('btnSaveCustomCond').addEventListener('click', () => {
+        const name = document.getElementById('newCondName').value.trim();
+        const unit = document.getElementById('newCondUnit').value.trim() || '-';
+        const val = parseFloat(document.getElementById('newCondVal').value);
+        const step = parseFloat(document.getElementById('newCondStep').value) || 1;
+        const effect = document.getElementById('newCondEffect').value;
+        if (!name || isNaN(val)) {
+          showToast('변수명과 초기값을 입력해 주세요.');
+          return;
+        }
+        customConds.push({ name, unit, val, baseVal: val || 1, step, effect });
+        saveUserStorage();
+        renderCustomCondsUI();
+        document.getElementById('newCondName').value = '';
+        document.getElementById('panelAddCond').classList.add('hidden');
+        showToast(`공정 변수 '${name}' 추가 완료`);
+        renderAll();
+      });
+
+      document.getElementById('customCondList').addEventListener('click', e => {
+        const stepBtn = e.target.closest('[data-cc-step]');
+        if (stepBtn) {
+          const idx = Number(stepBtn.getAttribute('data-cc-step'));
+          const dir = Number(stepBtn.getAttribute('data-cc-dir'));
+          customConds[idx].val = Number((customConds[idx].val + dir * customConds[idx].step).toFixed(4));
+          saveUserStorage();
+          renderCustomCondsUI();
+          renderAll();
+          return;
+        }
+        const delBtn = e.target.closest('[data-cc-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.getAttribute('data-cc-del'));
+          customConds.splice(idx, 1);
+          saveUserStorage();
+          renderCustomCondsUI();
+          renderAll();
+        }
+      });
+      document.getElementById('customCondList').addEventListener('input', e => {
+        const inp = e.target.closest('[data-cc-idx]');
+        if (!inp) return;
+        const idx = Number(inp.getAttribute('data-cc-idx'));
+        const v = parseFloat(inp.value);
+        if (!isNaN(v)) {
+          customConds[idx].val = v;
+          saveUserStorage();
+          renderAll();
+        }
+      });
+
+      // Custom Process Recipe Preset Save / Apply / Delete
+      document.getElementById('btnToggleSavePreset').addEventListener('click', () => {
+        document.getElementById('panelSavePreset').classList.toggle('hidden');
+      });
+      document.getElementById('btnCloseSavePreset').addEventListener('click', () => {
+        document.getElementById('panelSavePreset').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmSavePreset').addEventListener('click', () => {
+        const name = document.getElementById('newPresetName').value.trim();
+        if (!name) {
+          showToast('저장할 조건 이름을 입력해 주세요.');
+          return;
+        }
+        customPresets.push({
+          name,
+          cfg: {
+            resinKey: state.resinKey, setback: state.setback,
+            tMelt: state.tMelt, tAir: state.tAir, pAir: state.pAir,
+            rpm: state.rpm, eff: state.eff, dcd: state.dcd, gsm: state.gsm
+          }
+        });
+        saveUserStorage();
+        renderCustomPresetsUI();
+        document.getElementById('newPresetName').value = '';
+        document.getElementById('panelSavePreset').classList.add('hidden');
+        showToast(`공정 조건 '${name}' 저장 완료`);
+      });
+      document.getElementById('customPresetList').addEventListener('click', e => {
+        const appBtn = e.target.closest('[data-cp-apply]');
+        if (appBtn) {
+          const idx = Number(appBtn.getAttribute('data-cp-apply'));
+          applyPreset(customPresets[idx].cfg, null);
+          showToast(`'${customPresets[idx].name}' 조건 불러오기 완료`);
+          return;
+        }
+        const delBtn = e.target.closest('[data-cp-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.getAttribute('data-cp-del'));
+          customPresets.splice(idx, 1);
+          saveUserStorage();
+          renderCustomPresetsUI();
+        }
+      });
+
+      document.getElementById('btnSetback12').addEventListener('click', () => { state.setback = 1.2; renderAll(); });
+      document.getElementById('btnSetback15').addEventListener('click', () => { state.setback = 1.5; renderAll(); });
+      document.getElementById('chkPoreOverlay').addEventListener('change', e => { state.showPores = e.target.checked; renderAll(); });
+      document.getElementById('btnReseed').addEventListener('click', () => { state.seed = Math.floor(Math.random() * 100000); renderAll(); });
+      document.getElementById('btnReset').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pp1200', setback: 1.2, tMelt: 240, tAir: 245, pAir: 1.80, rpm: 25.0, eff: 92, dcd: 400, gsm: 25 }, 'presetStd');
+        showToast('초기화 완료 (용융 240°C · 열풍 245°C · DCD 400 mm)');
+      });
+
+      // Presets
+      document.getElementById('presetN95').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pp1500', setback: 1.2, tMelt: 265, tAir: 270, pAir: 1.95, rpm: 22.0, eff: 92, dcd: 240, gsm: 25 }, 'presetN95');
+      });
+      document.getElementById('presetStd').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pp1200', setback: 1.2, tMelt: 240, tAir: 245, pAir: 1.80, rpm: 25.0, eff: 92, dcd: 400, gsm: 25 }, 'presetStd');
+      });
+      document.getElementById('presetHigh').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pp1200', setback: 1.5, tMelt: 265, tAir: 265, pAir: 1.70, rpm: 38.0, eff: 94, dcd: 280, gsm: 40 }, 'presetHigh');
+      });
+      document.getElementById('presetPet').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pet636', setback: 1.2, tMelt: 300, tAir: 300, pAir: 2.00, rpm: 27.8, eff: 100, dcd: 400, gsm: 25 }, 'presetPet');
+      });
+      document.getElementById('presetHfc01').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pet_hfc01', setback: 1.2, tMelt: 300, tAir: 305, pAir: 1.30, rpm: 31.5, eff: 55, dcd: 430, gsm: 700 }, 'presetHfc01');
+        showToast('생극 1호기 HI700 PET HF-C01 실측 조건 적용 (FITI SEM 평균 5.37 μm)');
+      });
+      document.getElementById('presetC01Jsd').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pet_c01_jsd', setback: 1.2, tMelt: 306, tAir: 300, pAir: 1.32, rpm: 31.5, eff: 55, dcd: 400, gsm: 700 }, 'presetC01Jsd');
+        showToast('생극 1호기 HI700 HF-C01+JSD285 실측 조건 적용 (FITI SEM 평균 7.54 μm)');
+      });
+      document.getElementById('presetPpH7914').addEventListener('click', () => {
+        applyPreset({ resinKey: 'pp_h7914', setback: 1.2, tMelt: 240, tAir: 245, pAir: 1.27, rpm: 31.5, eff: 85, dcd: 400, gsm: 700 }, 'presetPpH7914');
+        showToast('생극 1호기 PP LG H7914/HP461Y 조건 적용 (SEM 평균 4.80 μm)');
+      });
+      const FACTORY_RUNS = {
+        hfc01_4:  { cfg: { resinKey: 'pet_hfc01',    setback: 1.2, tMelt: 300, tAir: 305, pAir: 1.30, rpm: 31.5, eff: 55, dcd: 430, gsm: 700 }, btn: 'presetHfc01',   msg: '④ 26.10.23 HF-C01 조건 적용 (SEM 5.37 μm)' },
+        hfc01_3:  { cfg: { resinKey: 'pet_hfc01',    setback: 1.2, tMelt: 295, tAir: 300, pAir: 1.28, rpm: 31.5, eff: 55, dcd: 500, gsm: 700 }, btn: 'presetHfc01',   msg: '③ 26.09.10 HF-C01 조건 적용 (SEM 5.37 μm)' },
+        c01_jsd:  { cfg: { resinKey: 'pet_c01_jsd',  setback: 1.2, tMelt: 306, tAir: 300, pAir: 1.32, rpm: 31.5, eff: 55, dcd: 400, gsm: 700 }, btn: 'presetC01Jsd',  msg: '①② 25.10.31 HF-C01+JSD285 조건 적용 (SEM 7.54 μm)' },
+        pet14:    { cfg: { resinKey: 'pet_rec_sd48', setback: 1.2, tMelt: 310, tAir: 310, pAir: 1.40, rpm: 25.0, eff: 50, dcd: 400, gsm: 700 }, btn: null,            msg: 'PET 14차 TO 리싸이클 SD(IV 0.48) 조건 적용 (웹 1.5~2.3 μm)' },
+        pp_h7914: { cfg: { resinKey: 'pp_h7914',     setback: 1.2, tMelt: 240, tAir: 245, pAir: 1.27, rpm: 31.5, eff: 85, dcd: 400, gsm: 700 }, btn: 'presetPpH7914', msg: '생극 1호기 PP H7914/HP461Y 조건 적용 (SEM 4.80 μm)' }
+      };
+      document.querySelectorAll('[data-factory-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = FACTORY_RUNS[btn.dataset.factoryPreset];
+          if (item) { applyPreset(item.cfg, item.btn); showToast(item.msg); }
+        });
+      });
+
+      // Tabs
+      document.getElementById('tab3d').addEventListener('click', () => switchTab('3d'));
+      document.getElementById('tabVisual').addEventListener('click', () => switchTab('visual'));
+      document.getElementById('tabCfd').addEventListener('click', () => switchTab('cfd'));
+      document.getElementById('tabOpenfoam').addEventListener('click', () => switchTab('openfoam'));
+      document.getElementById('tabManual').addEventListener('click', () => switchTab('manual'));
+      document.getElementById('btnVersionBadge').addEventListener('click', () => switchTab('manual'));
+
+      // Render Version History Table
+      const vhBody = document.getElementById('versionHistoryBody');
+      if (vhBody) {
+        vhBody.innerHTML = VERSION_HISTORY.map((item, idx) =>
+          `<tr class="${idx === 0 ? 'bg-emerald-50/60 font-medium' : ''}">` +
+          `<td class="px-2.5 py-1.5 font-mono-code font-bold ${idx === 0 ? 'text-emerald-700' : 'text-slate-800'}">${item.ver}</td>` +
+          `<td class="px-2.5 py-1.5 font-mono-code text-slate-500">${item.date}</td>` +
+          `<td class="px-2.5 py-1.5 text-slate-700">${item.notes}</td>` +
+          `</tr>`
+        ).join('');
+      }
+
+      // Versioned Config Export / Import
+      document.getElementById('btnExportConfig').addEventListener('click', () => {
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+        const customResins = {};
+        Object.keys(RESINS).forEach(k => { if (k.startsWith('custom_')) customResins[k] = RESINS[k]; });
+        const payload = {
+          appVersion: APP_VERSION,
+          buildDate: APP_BUILD_DATE,
+          exportedAt: now.toISOString(),
+          equipment: 'Reifenhauser Enka Tecnica MB-Smart 1,8-32 (Drawing 4006654186_K, Order 236996)',
+          state,
+          customResins,
+          customConds: typeof customConds !== 'undefined' ? customConds : [],
+          customPresets: typeof customPresets !== 'undefined' ? customPresets : []
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `MB_Smart_2.1_Conditions_${APP_VERSION}_${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`조건 파일 저장 완료 (${APP_VERSION})`);
+      });
+
+      document.getElementById('inputImportConfig').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.customResins && typeof data.customResins === 'object') {
+              Object.assign(RESINS, data.customResins);
+            }
+            if (Array.isArray(data.customConds) && typeof customConds !== 'undefined') {
+              customConds.length = 0;
+              data.customConds.forEach(c => customConds.push(c));
+            }
+            if (Array.isArray(data.customPresets) && typeof customPresets !== 'undefined') {
+              customPresets.length = 0;
+              data.customPresets.forEach(p => customPresets.push(p));
+            }
+            if (data.state && typeof data.state === 'object') {
+              Object.assign(state, data.state);
+            }
+            if (typeof saveUserStorage === 'function') saveUserStorage();
+            if (typeof refreshResinSelect === 'function') refreshResinSelect();
+            if (typeof renderCustomCondsUI === 'function') renderCustomCondsUI();
+            if (typeof renderCustomPresetsUI === 'function') renderCustomPresetsUI();
+            renderAll();
+            showToast(`조건 파일 불러오기 완료 (${data.appVersion || '버전 미표기'})`);
+          } catch (err) {
+            showToast('올바른 JSON 조건 파일이 아닙니다.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // 3D Camera & Playback Controls
+      document.getElementById('camOverview').addEventListener('click', () => {
+        sim3d.theta = 1.05; sim3d.phi = 1.26; sim3d.radius = 35.5; sim3d.targetY = 2.2;
+      });
+      document.getElementById('camTip').addEventListener('click', () => {
+        sim3d.theta = 0.12; sim3d.phi = 1.55; sim3d.radius = 2.6; sim3d.targetY = -0.18;
+      });
+      document.getElementById('btn3dFiberScale').addEventListener('click', e => {
+        sim3d.trueFiberScale = !sim3d.trueFiberScale;
+        e.target.textContent = sim3d.trueFiberScale ? '1:1 실치수 섬도' : '섬도 비례표시';
+        if (sim3d.trueFiberScale) {
+          sim3d.theta = 0.08; sim3d.phi = 1.56; sim3d.radius = 1.1; sim3d.targetY = -0.15;
+          showToast('1:1 실치수 섬도 모드 (노즐 2,470개 근접 뷰)');
+        } else {
+          showToast('평균 섬도(μm) 비례 가시화 모드');
+        }
+        renderAll();
+      });
+      document.getElementById('camWeb').addEventListener('click', () => {
+        sim3d.theta = 0.85; sim3d.phi = 0.92; sim3d.radius = 24.0;
+        sim3d.targetY = sim3d.collectorGroup ? sim3d.collectorGroup.position.y + 1.0 : -5.5;
+      });
+      document.getElementById('btn3dXray').addEventListener('click', e => {
+        sim3d.xray = !sim3d.xray;
+        e.target.textContent = sim3d.xray ? '외관 보기' : '내부 유로 투시';
+        e.target.classList.toggle('bg-sky-50', sim3d.xray);
+        e.target.classList.toggle('border-sky-600', sim3d.xray);
+        e.target.classList.toggle('text-sky-800', sim3d.xray);
+        renderAll();
+      });
+      document.getElementById('btn3dAutoRotate').addEventListener('click', e => {
+        sim3d.autoRotate = !sim3d.autoRotate;
+        e.target.textContent = sim3d.autoRotate ? '자동회전 ON' : '자동회전 OFF';
+      });
+      document.getElementById('btn3dPlayPause').addEventListener('click', e => {
+        sim3d.playing = !sim3d.playing;
+        e.target.textContent = sim3d.playing ? '일시정지' : '재생';
+      });
+
+      // Copy buttons
+      document.getElementById('btnCopyCli').addEventListener('click', () => copyText(document.getElementById('ofCliBox').textContent, '실행 명령어'));
+      document.getElementById('btnCopyTp').addEventListener('click', () => copyText(document.getElementById('ofTpBox').textContent, 'transportProperties'));
+      document.getElementById('btnCopyBc').addEventListener('click', () => copyText(document.getElementById('ofBcBox').textContent, '경계조건 딕셔너리'));
+
+      window.addEventListener('resize', () => { resize3D(); renderAll(); });
+      init3D();
+      renderAll();
+
+      // === PWA (Service Worker, Install Prompt & Online/Offline Status) ===
+      (function initPWA() {
+        let deferredInstallPrompt = null;
+        const btnInstall = document.getElementById('btnInstallPwa');
+        const statusBadge = document.getElementById('pwaStatusBadge');
+        const modal = document.getElementById('pwaInstallModal');
+        const nativeBox = document.getElementById('pwaNativePromptBox');
+        const btnNative = document.getElementById('btnTriggerNativeInstall');
+        const btnClose = document.getElementById('btnClosePwaModal');
+        const btnOk = document.getElementById('btnOkPwaModal');
+
+        const isStandalone = () =>
+          window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        function updateStatusBadge() {
+          if (!statusBadge) return;
+          if (!navigator.onLine) {
+            statusBadge.textContent = 'PWA · 오프라인 모드';
+            statusBadge.className = 'rounded bg-amber-500/20 px-2 py-0.5 text-xs font-semibold text-amber-200 ring-1 ring-amber-400/40';
+          } else if (isStandalone()) {
+            statusBadge.textContent = 'PWA · 앱 실행 중';
+            statusBadge.className = 'rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-400/40';
+            if (btnInstall) btnInstall.classList.add('hidden');
+          } else {
+            statusBadge.textContent = 'PWA · 온라인';
+            statusBadge.className = 'rounded bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-200 ring-1 ring-sky-400/30';
+          }
+        }
+
+        function openPwaModal() {
+          if (!modal) return;
+          if (nativeBox) nativeBox.classList.toggle('hidden', !deferredInstallPrompt);
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        function closePwaModal() {
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        async function runNativeInstall() {
+          if (!deferredInstallPrompt) return false;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (nativeBox) nativeBox.classList.add('hidden');
+          if (outcome === 'accepted') {
+            closePwaModal();
+            showToast('MB-Smart 2.1 앱이 기기에 설치되었습니다.');
+            updateStatusBadge();
+          }
+          return true;
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (btnInstall) {
+            btnInstall.textContent = '앱 설치하기';
+            btnInstall.classList.remove('hidden');
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          updateStatusBadge();
+          showToast('MB-Smart 2.1 PWA 설치 완료');
+        });
+
+        window.addEventListener('online', () => {
+          updateStatusBadge();
+          showToast('온라인 연결 복구됨');
+        });
+        window.addEventListener('offline', () => {
+          updateStatusBadge();
+          showToast('오프라인 모드로 전환되었습니다 (로컬 캐시 사용)');
+        });
+
+        if (btnInstall) {
+          btnInstall.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+              await runNativeInstall();
+            } else {
+              openPwaModal();
+            }
+          });
+        }
+        if (btnNative) btnNative.addEventListener('click', runNativeInstall);
+        if (btnClose) btnClose.addEventListener('click', closePwaModal);
+        if (btnOk) btnOk.addEventListener('click', closePwaModal);
+        if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closePwaModal(); });
+
+        updateStatusBadge();
+
+        // Register Service Worker only on secure origins / localhost (safe inside Canvas or file:// preview)
+        const canRegisterSw = 'serviceWorker' in navigator && (
+          window.location.protocol === 'https:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1'
+        );
+        if (canRegisterSw) {
+          navigator.serviceWorker.register('./sw.js')
+            .then((reg) => {
+              if (reg && statusBadge && navigator.onLine && !isStandalone()) {
+                statusBadge.textContent = 'PWA · 오프라인 준비됨';
+              }
+            })
+            .catch(() => { /* ignore in preview sandboxes */ });
+        }
+      })();
+    });
+  </script>
+</body>
+</html>
